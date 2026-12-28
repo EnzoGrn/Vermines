@@ -107,7 +107,10 @@ namespace Vermines.Gameplay.Cards.Effect {
             };
 
             if (SubEffect != null) {
-                elements.Add((" : ", null));
+                if (IsGodEffect)
+                    elements.Add((" = ", null));
+                else
+                    elements.Add((" : ", null));
                 elements.AddRange(SubEffect.Draw());
             }
 

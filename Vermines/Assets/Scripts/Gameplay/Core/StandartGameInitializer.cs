@@ -77,7 +77,7 @@ namespace Vermines.Gameplay {
 
         private void InitializePlayerDecks(List<PlayerRef> players)
         {
-            List<ICard> starterCards = CardSetDatabase.Instance.GetEveryCardWith(card => card.Data.IsStartingCard);
+            List<ICard> starterCards = CardSetDatabase.Instance.GetEveryCardWith(card => card.Data.IsStartingCard && !card.Data.IsReserveCard);
             Dictionary<PlayerRef, List<ICard>> decks = new();
 
             foreach (PlayerRef playerRef in players)
@@ -134,7 +134,7 @@ namespace Vermines.Gameplay {
 
         private void InitializeShop()
         {
-            List<ICard> everyBuyableCard = CardSetDatabase.Instance.GetEveryCardWith(card => !card.Data.IsStartingCard);
+            List<ICard> everyBuyableCard = CardSetDatabase.Instance.GetEveryCardWith(card => !card.Data.IsStartingCard && !card.Data.IsReserveCard);
 
             InitializeCourtyard(everyBuyableCard.Where(card => card.Data.Type == CardType.Partisan).ToList());
             InitializeMarket(everyBuyableCard.Where(card => card.Data.Type == CardType.Tools).ToList());

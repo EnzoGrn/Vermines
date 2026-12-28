@@ -6,7 +6,7 @@ namespace Vermines.Gameplay.Cards.Effect {
     using Vermines.CardSystem.Data.Effect;
     using Vermines.CardSystem.Enumerations;
 
-    [CreateAssetMenu(fileName = "New Played Effect", menuName = "Vermines/Card System/Card/Effects/Sacrifice Effect.")]
+    [CreateAssetMenu(fileName = "New Sacrifice Effect", menuName = "Vermines/Card System/Card/Effects/Sacrifice Effect.")]
     public class SacrificeEffect : AEffect {
 
         #region Constants

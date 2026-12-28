@@ -5,6 +5,8 @@ using Vermines.ShopSystem.Enumerations;
 using System.Collections.Generic;
 using Vermines.UI.Plugin;
 using Vermines.UI.Card;
+using Vermines.ShopSystem.Data;
+using Vermines.Player;
 
 namespace Vermines.UI.Shop
 {
@@ -30,8 +32,46 @@ namespace Vermines.UI.Shop
         [SerializeField] private Button _NextButton;
         [SerializeField] private TMP_Text _PageIndicator;
 
+        [Header("Courtyard")]
+
+        /// <summary>
+        /// Root of the two courtyard rows, shown instead of cardSlotRoot for the courtyard.
+        /// When it is not set, the courtyard uses cardSlotRoot like the market.
+        /// </summary>
+        [SerializeField] private GameObject _CourtyardRoot;
+
+        /// <summary>
+        /// Where the revealed cards of pile I (level 1 partisans) are placed.
+        /// </summary>
+        [SerializeField] private Transform _Row1Root;
+
+        /// <summary>
+        /// Where the revealed cards of pile II (level 2 partisans) are placed.
+        /// </summary>
+        [SerializeField] private Transform _Row2Root;
+
+        /// <summary>
+        /// Number of cards left in pile I. Optional.
+        /// </summary>
+        [SerializeField] private TMP_Text _Pile1Count;
+
+        /// <summary>
+        /// Number of cards left in pile II. Optional.
+        /// </summary>
+        [SerializeField] private TMP_Text _Pile2Count;
+
+        /// <summary>
+        /// Text of the pile counters, {0} = cards left, {1} = the pile (I or II).
+        /// </summary>
+        [SerializeField] private string _PileCountFormat = "{1}\n{0}";
+
         [Header("Dependencies")]
         private CardSlotPool _CardPool;
+
+        /// <summary>
+        /// True when the courtyard is shown as two rows (pile I and pile II).
+        /// </summary>
+        private bool UseCourtyardRows => ShopType == ShopType.Courtyard && _Row1Root != null && _Row2Root != null;
 
         public ShopType ShopType { get; private set; }
 
@@ -42,7 +82,7 @@ namespace Vermines.UI.Shop
 
         private int _currentPage = 0;
         private int SlotsPerPage => _config?.slotsPerPage ?? 5;
-        private int TotalPages => _currentEntries.Count == 0
+        private int TotalPages => UseCourtyardRows || _currentEntries.Count == 0
             ? 1
             : Mathf.CeilToInt((float)_currentEntries.Count / SlotsPerPage);
 
@@ -86,6 +126,11 @@ namespace Vermines.UI.Shop
             ShopType = _config.shopType;
 
             _currentPage = 0;
+
+            if (_CourtyardRoot != null)
+                _CourtyardRoot.SetActive(UseCourtyardRows);
+            if (cardSlotRoot != null)
+                cardSlotRoot.gameObject.SetActive(!UseCourtyardRows);
 
             SetupUI();
 
@@ -229,8 +274,82 @@ namespace Vermines.UI.Shop
                 bubbleRight.SetVisible(visible);
         }
 
+        /// <summary>
+        /// True when the display belongs to one of the card areas of this shop (cardSlotRoot or a courtyard row).
+        /// </summary>
+        public bool ContainsSlot(Transform display)
+        {
+            if (display == null)
+                return false;
+            return (cardSlotRoot != null && display.IsChildOf(cardSlotRoot))
+                || (_Row1Root != null && display.IsChildOf(_Row1Root))
+                || (_Row2Root != null && display.IsChildOf(_Row2Root));
+        }
+
+        /// <summary>
+        /// Courtyard: entry i is the slot CourtyardSection.SlotKey (0-3 = pile I, 4-7 = pile II), a null card = no slot.
+        /// A slot covering other cards shows their total count (x2, x3...).
+        /// </summary>
+        private void PopulateCourtyardRows()
+        {
+            ReturnAllSlots();
+
+            for (int i = 0; i < _currentEntries.Count; i++)
+            {
+                var entry = _currentEntries[i];
+
+                if (entry?.Data == null)
+                    continue;
+                int level = CourtyardSection.LevelOfKey(i);
+                Transform root = level == 2 ? _Row2Root : _Row1Root;
+                var slot = _CardPool.GetSlot(root);
+
+                if (slot == null)
+                {
+                    Debug.LogErrorFormat(
+                        gameObject,
+                        "[{0}] Failed to get slot from pool for the courtyard.",
+                        nameof(ShopUIController)
+                    );
+                    continue;
+                }
+
+                slot.ResetSlot();
+                slot.gameObject.SetActive(true);
+                slot.transform.SetParent(root, false);
+                slot.SetIndex(i);
+                slot.transform.SetAsLastSibling();
+                slot.Init(entry.Data, entry.IsNew, CreateClickHandler(i));
+                slot.ShowStackCount(entry.CoveredCount + 1);
+
+                _activeSlots.Add(slot);
+            }
+
+            RefreshPileCounts();
+        }
+
+        private void RefreshPileCounts()
+        {
+            CourtyardSection courtyard = null;
+            var shop = PlayerController.Local != null ? PlayerController.Local.Context?.GameplayMode?.Shop : null;
+
+            if (shop != null && shop.Sections != null && shop.Sections.TryGetValue(ShopType.Courtyard, out var section))
+                courtyard = section as CourtyardSection;
+
+            if (_Pile1Count != null)
+                _Pile1Count.text = string.Format(_PileCountFormat, courtyard?.GetDeck(1).Count ?? 0, "I");
+            if (_Pile2Count != null)
+                _Pile2Count.text = string.Format(_PileCountFormat, courtyard?.GetDeck(2).Count ?? 0, "II");
+        }
+
         protected virtual void PopulateCurrentPage()
         {
+            if (UseCourtyardRows)
+            {
+                PopulateCourtyardRows();
+                return;
+            }
+
             ReturnAllSlots();
 
             int startIndex = _currentPage * SlotsPerPage;

@@ -897,9 +897,9 @@ namespace Vermines.Player {
             Context.NetworkGame.RPC_ActivateEffect(Object.InputAuthority.RawEncoded, cardID);
         }
 
-        public void OnRequestNewCardInCourtyard(int level)
+        public void OnRequestNewCardInCourtyard(int level, int coverSlot = -1)
         {
-            Context.NetworkGame.RPC_AddCardInCourtyard(Object.InputAuthority.RawEncoded, level);
+            Context.NetworkGame.RPC_AddCardInCourtyard(Object.InputAuthority.RawEncoded, level, coverSlot);
         }
 
         public void OnReducedInSilenced(ICard cardToBeSilenced)

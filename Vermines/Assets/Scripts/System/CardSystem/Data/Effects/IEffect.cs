@@ -97,6 +97,11 @@ namespace Vermines.CardSystem.Data.Effect {
             UpdateDescription();
         }
 
+        /// <summary>
+        /// True when this Discard effect must run even when the card is discarded without effect (see CardData.HasForcedDiscardEffect).
+        /// </summary>
+        public virtual bool IsForcedOnDiscard => false;
+
         public virtual void Play(PlayerRef player)
         {
             if (SubEffect != null)

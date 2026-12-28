@@ -121,7 +121,7 @@ namespace Vermines.UI {
         /// </summary>
         [Header("Fallback limits")]
         [SerializeField]
-        private int _DefaultMaxEloquence = 20;
+        private int _DefaultMaxEloquence = 19;
 
         /// <summary>
         /// Souls needed to win, used when no gameplay mode is available.

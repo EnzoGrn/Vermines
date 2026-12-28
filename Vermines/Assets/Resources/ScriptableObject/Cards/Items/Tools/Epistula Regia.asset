@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Epistula Regia
   m_EditorClassIdentifier: 
   Name: Epistula Regia
-  Exemplars: 6
-  IsStartingCard: 0
-  _DeckExemplars: 0
+  Exemplars: 2
+  IsStartingCard: 1
+  _DeckExemplars: 1
   Type: 2
   IsFamilyCard: 0
   _Family: -1
@@ -23,10 +23,10 @@ MonoBehaviour:
   Effects:
   - {fileID: 11400000, guid: d0944170c9980c24ab2899b620b8ec40, type: 2}
   ReduceInSilence: 0
-  _RecycleEloquence: 3
-  _Eloquence: 4
+  _RecycleEloquence: 2
+  _Eloquence: 3
   IsFree: 0
-  CurrentEloquence: 4
+  CurrentEloquence: 3
   _Souls: 0
   CurrentSouls: 0
   _SpriteName: 

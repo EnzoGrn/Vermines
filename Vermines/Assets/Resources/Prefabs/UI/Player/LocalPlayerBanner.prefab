@@ -223,7 +223,7 @@ MonoBehaviour:
   _TurnDuration: 0.45
   _TurnPunch: {fileID: 703748518834404280}
   _FollowTurns: 1
-  _DefaultMaxEloquence: 20
+  _DefaultMaxEloquence: 19
   _DefaultSoulsLimit: 100
 --- !u!1 &6164849188894574663
 GameObject:

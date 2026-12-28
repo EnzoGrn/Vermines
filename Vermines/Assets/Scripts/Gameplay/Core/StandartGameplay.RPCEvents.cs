@@ -4,6 +4,7 @@ using Fusion;
 using OMGG.Chronicle;
 using OMGG.DesignPattern;
 using Newtonsoft.Json;
+using System.Linq;
 using System;
 
 namespace Vermines.Gameplay.Core {
@@ -124,7 +125,7 @@ namespace Vermines.Gameplay.Core {
             player.RPC_BuyCard(NetworkChronicleEntry.FromChronicleEntry(entry), shopType, cardID);
         }
 
-        public override void OnCardAddInCourtyard(PlayerRef playerSource, int level)
+        public override void OnCardAddInCourtyard(PlayerRef playerSource, int level, int coverSlot = -1)
         {
             PlayerController player = Context.NetworkGame.GetPlayer(playerSource);
 
@@ -141,6 +142,19 @@ namespace Vermines.Gameplay.Core {
             }
 
             CourtyardSection courtyard = Context.GameplayMode.Shop.Sections[ShopType.Courtyard] as CourtyardSection;
+
+            // Empty pile, or full row without a valid card to cover: every peer would refuse the add.
+            if (courtyard == null || !courtyard.IsValidTarget(level, coverSlot)) {
+                SendError(new GameActionError {
+                    Scope = ErrorScope.Local,
+                    Target = playerSource,
+                    Severity = ErrorSeverity.Minor,
+                    Location = ErrorLocation.Shop,
+                    MessageKey = "Courtyard_Add_InvalidTarget"
+                });
+
+                return;
+            }
 
             ICard cardAdded = courtyard.NextCard(level);
 
@@ -168,7 +182,7 @@ namespace Vermines.Gameplay.Core {
 
                 ChroniclePayloadStorage.Add(entry.Id, payloadJson);
 
-                player.RPC_AddCardInCourtyard(NetworkChronicleEntry.FromChronicleEntry(entry), level);
+                player.RPC_AddCardInCourtyard(NetworkChronicleEntry.FromChronicleEntry(entry), level, coverSlot);
             }
         }
 
@@ -392,6 +406,22 @@ namespace Vermines.Gameplay.Core {
 
         #region Recycled
 
+        /// <summary>
+        /// Eloquence earned (or lost) by the recycler while the state authority processes a recycle.
+        /// </summary>
+        private int __ObservedEloquence = 0;
+
+        /// <summary>
+        /// The player whose eloquence is observed during a recycle.
+        /// </summary>
+        private PlayerRef __ObservedRecycler = PlayerRef.None;
+
+        private void ObserveEloquenceChange(PlayerRef player, int oldValue, int newValue)
+        {
+            if (player == __ObservedRecycler)
+                __ObservedEloquence += newValue - oldValue;
+        }
+
         public override void OnCardRecycled(PlayerRef playerSource, int cardID)
         {
             PlayerController player = Context.NetworkGame.GetPlayer(playerSource);
@@ -429,13 +459,24 @@ namespace Vermines.Gameplay.Core {
                 return;
             }
 
-            ICommand cardSacrifiedCommand = new CLIENT_CardRecycleCommand(player, cardID, Shop.Sections[ShopType.Market]);
-
-            CommandInvoker.ExecuteCommand(cardSacrifiedCommand);
-
             ICard cardToRecycle = CardSetDatabase.Instance.GetCardByID(cardID);
 
+            ICommand cardRecycledCommand = new CLIENT_CardRecycleCommand(player, cardID, Shop.Sections[ShopType.Market]);
+
+            CommandInvoker.ExecuteCommand(cardRecycledCommand);
+
+            // Counts every eloquence change of the player during the recycle (base gain + recycle effects), for the chronicle.
+            __ObservedEloquence = 0;
+            __ObservedRecycler  = playerSource;
+
+            player.OnEloquenceChanged += ObserveEloquenceChange;
+
             player.SetEloquence(player.Statistics.Eloquence + cardToRecycle.Data.RecycleEloquence);
+
+            // The state authority plays the effects here, the other peers in PlayerController.RPC_CardRecycled.
+            player.PlayRecycleEffects(cardToRecycle);
+
+            player.OnEloquenceChanged -= ObserveEloquenceChange;
 
             ChronicleEntry entry = new() {
                 Id = KeyGen.UUID(),
@@ -451,7 +492,7 @@ namespace Vermines.Gameplay.Core {
                     $"ST_CardRecycled",
                     player.NetworkedNickname.Value,
                     cardToRecycle.Data.Name,
-                    cardToRecycle.Data.RecycleEloquence.ToString()
+                    __ObservedEloquence.ToString()
                 },
                 CardId = cardToRecycle.ID,
                 // ...
@@ -462,6 +503,9 @@ namespace Vermines.Gameplay.Core {
             ChroniclePayloadStorage.Add(entry.Id, payloadJson);
 
             player.RPC_CardRecycled(NetworkChronicleEntry.FromChronicleEntry(entry), cardID);
+
+            __ObservedEloquence = 0;
+            __ObservedRecycler  = PlayerRef.None;
         }
 
         #endregion
@@ -497,6 +541,15 @@ namespace Vermines.Gameplay.Core {
                     MessageKey = response.Message,
                     MessageArgs = new GameActionErrorArgs(response.Args)
                 });
+
+                return;
+            }
+
+            ICard card = CardSetDatabase.Instance.GetCardByID(cardID);
+
+            // The table only offers the cards on it, once per turn (GameplayUITable.OnCardClicked).
+            if (card == null || !player.PlayedCards.Contains(card) || card.HasBeenActivatedThisTurn) {
+                Debug.LogWarning($"[SERVER]: Player {playerSource} cannot activate the card {cardID} (not on the table or already activated this turn).");
 
                 return;
             }
@@ -591,6 +644,8 @@ namespace Vermines.Gameplay.Core {
                     MessageKey = "Effect_NotYourTurn",
                     MessageArgs = new GameActionErrorArgs(cardID.ToString(), effectIndex.ToString())
                 });
+
+                return;
             }
 
             ICommand checker = new ADMIN_CheckChosenEffectCommand(playerSource, cardID, effectIndex);

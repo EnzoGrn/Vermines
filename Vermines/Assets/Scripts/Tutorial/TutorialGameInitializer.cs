@@ -579,7 +579,7 @@ namespace Vermines.Tutorial.Integration {
         /// </summary>
         private List<ICard> Buyable(System.Func<ICard, bool> filter)
         {
-            List<ICard> cards = _Pool.Where(card => !card.Data.IsStartingCard && !_UsedCards.Contains(card.ID) && filter(card)).ToList();
+            List<ICard> cards = _Pool.Where(card => !card.Data.IsStartingCard && !card.Data.IsReserveCard && !_UsedCards.Contains(card.ID) && filter(card)).ToList();
 
             foreach (ICard card in cards)
                 _UsedCards.Add(card.ID);

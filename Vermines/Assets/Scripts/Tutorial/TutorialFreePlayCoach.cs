@@ -71,7 +71,7 @@ namespace Vermines.Tutorial.Integration {
         /// <summary>A power that works at the start of the turn (Play effect): shown at the next turn of the player.</summary>
         NextTurnStart,
 
-        /// <summary>A power that works when a card is added to the court (Cruce Signatus).</summary>
+        /// <summary>A power that works when a card is added to the court (Lux Dux).</summary>
         CourtCardAdded
     }
 
@@ -504,8 +504,8 @@ namespace Vermines.Tutorial.Integration {
         }
 
         /// <summary>
-        /// The card goes on top of its pile and is revealed in a free slot.
-        /// In a full court, it takes the place of the last card, which goes back under its pile.
+        /// The card goes on top of its pile and is revealed in a free slot of its row.
+        /// In a full row, it covers the last card of the row, which comes back once the offer is bought.
         /// </summary>
         private bool PutInCourt(GameplayMode gameplay, ICard card)
         {
@@ -513,22 +513,13 @@ namespace Vermines.Tutorial.Integration {
 
             if (court == null)
                 return false;
-            int         level = card.Data.Level == 2 ? 2 : 1;
-            List<ICard>  pile = level == 2 ? court.Deck2 : court.Deck1;
+            int level = card.Data.Level == 2 ? 2 : 1;
+            int cover = court.IsRowFull(level) ? court.GetSlotCount(level) - 1 : CourtyardSection.NoSlot;
 
             _Offering = true;
 
-            if (court.AvailableCards.Values.Any(c => c == null) || court.AvailableCards.Count < CourtSlots) {
-                pile.Insert(0, card);
-                court.AddCard(level);
-            } else {
-                int     last = court.AvailableCards.Keys.Max();
-                ICard replaced = court.AvailableCards[last];
-
-                court.AvailableCards[last] = card;
-
-                (replaced.Data.Level == 2 ? court.Deck2 : court.Deck1).Add(replaced);
-            }
+            court.GetDeck(level).Insert(0, card);
+            court.AddCard(level, cover);
 
             gameplay.RPC_InitializeShop(ShopType.Courtyard, gameplay.Shop.SerializeSection(ShopType.Courtyard));
 

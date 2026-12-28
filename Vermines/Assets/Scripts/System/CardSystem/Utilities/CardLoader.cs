@@ -18,6 +18,12 @@ namespace Vermines.CardSystem.Utilities {
         private List<CardFamily> _FamiliesToLoad;
 
         /// <summary>
+        /// Reserve cards found while loading (CardData.IsReserveCard): created after every other card,
+        /// so the ids of the shop and deck cards don't change.
+        /// </summary>
+        private readonly List<CardData> _ReserveCards = new();
+
+        /// <summary>
         /// Function to initialize the card loader.
         /// For that we need every family that will be used in the game.
         /// </summary>
@@ -43,6 +49,8 @@ namespace Vermines.CardSystem.Utilities {
 
             for (int p = 0; p < _NumberOfPlayerToLoad; p++)
                 playerDecks.Add(new List<ICard>());
+            _ReserveCards.Clear();
+
             cards = Merge(cards, LoadFromPath("ScriptableObject/Cards/Partisans/Bee"     , playerDecks));
             cards = Merge(cards, LoadFromPath("ScriptableObject/Cards/Partisans/Firefly" , playerDecks));
             cards = Merge(cards, LoadFromPath("ScriptableObject/Cards/Partisans/Mosquito", playerDecks));
@@ -54,6 +62,8 @@ namespace Vermines.CardSystem.Utilities {
 
             foreach (List<ICard> deck in playerDecks)
                 cards.AddRange(deck);
+            cards.AddRange(CreateReserveCards());
+
             return cards;
         }
 
@@ -95,6 +105,13 @@ namespace Vermines.CardSystem.Utilities {
 
         private void HandleCardData(CardData data, CardFamily family, Sprite sprite, List<ICard> shopCards, List<List<ICard>> playerDecks, bool isFamilyCard = false)
         {
+            // -- Reserve cards: neither in the shop nor in a deck, created at the end of the loading.
+            if (data.IsReserveCard) {
+                if (!_ReserveCards.Contains(data))
+                    _ReserveCards.Add(data);
+                return;
+            }
+
             // -- Exemplars
             for (int i = 0; i < data.Exemplars; i++) {
                 CardData copy = CreateCopy(data, family, sprite);
@@ -128,6 +145,32 @@ namespace Vermines.CardSystem.Utilities {
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Creates ReserveExemplarsPerPlayer copies of every reserve card for each player.
+        /// Same order on every peer (Resources.LoadAll order), so the ids are the same everywhere.
+        /// </summary>
+        private List<ICard> CreateReserveCards()
+        {
+            List<ICard> cards = new();
+
+            foreach (CardData data in _ReserveCards) {
+                int count = data.ReserveExemplarsPerPlayer * _NumberOfPlayerToLoad;
+
+                for (int i = 0; i < count; i++) {
+                    CardData copy = CreateCopy(data);
+
+                    copy.IsStartingCard = false;
+
+                    ICard card = SetIdentity(CardFactory.CreateCard(copy));
+
+                    if (card != null)
+                        cards.Add(card);
+                }
+            }
+
+            return cards;
         }
 
         private CardData CreateCopy(CardData data, CardFamily family = CardFamily.None, Sprite sprite = null)

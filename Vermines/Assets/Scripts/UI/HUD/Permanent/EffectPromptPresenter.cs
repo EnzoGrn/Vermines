@@ -66,6 +66,10 @@ namespace Vermines.UI
                     _Controller.ShowWithParams<GameplayUICopyEffect, EffectPrompt>(prompt, last);
                     break;
 
+                case EffectPromptKind.PlaySacrificed:
+                    _Controller.ShowWithParams<GameplayUIPlaySacrificedEffect, EffectPrompt>(prompt, last);
+                    break;
+
                 case EffectPromptKind.Remove:
                     _Controller.ShowWithParams<GameplayUISacrifice, CardType>(prompt.CardType, last);
                     break;

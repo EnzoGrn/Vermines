@@ -4,15 +4,27 @@ using Fusion;
 
 namespace Vermines.Gameplay.Cards.Effect {
 
+    using Vermines.ShopSystem.Enumerations;
+    using Vermines.Tutorial.Integration;
     using Vermines.CardSystem.Data.Effect;
+    using Vermines.ShopSystem.Data;
+    using Vermines.UI.Screen;
     using Vermines.Player;
 
+    /// <summary>
+    /// Reveals the next card of a courtyard pile (rule of the two piles: pile I and pile II, 4 slots max per row).
+    /// The player chooses the pile, then, when its row is full, the card to cover (GameplayUICourtyardChoice).
+    /// An empty pile can't be chosen; when both piles are empty nothing opens and the sub effect is played.
+    /// Flow: Play (owner: choice screen) -> OnRequestNewCardInCourtyard (state authority adds the card on every peer)
+    /// -> NetworkEventCardEffect -> NetworkEventFunction (sub effect on every peer, e.g. draw 1 card).
+    /// A scripted tutorial opponent chooses by itself on the state authority (CourtyardSection.TryChooseDefaultTarget).
+    /// </summary>
     [CreateAssetMenu(fileName = "New Effect", menuName = "Vermines/Card System/Card/Effects/Shop/Add card in Courtyard.")]
     public class AddCardInCourtyardEffect : AEffect {
 
         #region Constants
 
-        private static readonly string replaceTemplate = "You can add a card in the courtyard";
+        private static readonly string replaceTemplate = "Add a card to the courtyard";
         private static readonly string linkerTemplate = " then ";
 
         #endregion
@@ -55,36 +67,105 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
+        #region Effect
+
+        /// <summary>
+        /// Data sent with the network event when no card could be added (both piles empty).
+        /// </summary>
+        private const string NoCardData = "none";
+
         public override void Play(PlayerRef player)
         {
-            if (player == Context.Runner.LocalPlayer) {
-                // TODO: Open a context to chose if we want to add a level1 card or a level2.
-                // In this context add a logic for when one of the deck is empty or both.
-                // 1 Deck empty can't be choosen
-                // Both deck empty, close context
-                AddCard(1);
+            CourtyardSection courtyard = GetCourtyard();
+
+            if (IsScriptedOpponent(player)) {
+                PlayForScriptedOpponent(player, courtyard);
+
+                return;
             }
+            if (player != Context.Runner.LocalPlayer)
+                return;
+            PlayerController owner = Context.NetworkGame.GetPlayer(player);
+
+            if (owner == null)
+                return;
+            if (courtyard == null || !courtyard.CanAddAnyCard()) {
+                // Both piles are empty: no card to add, the rest of the effect still happens.
+                owner.NetworkEventCardEffect(Card == null ? -1 : Card.ID, NoCardData);
+
+                return;
+            }
+
+            GameEvents.OnTurnTimerExpired.AddListener(CancelChoice);
+
+            owner.ShowCourtyardChoice(new CourtyardChoiceRequest {
+                Courtyard = courtyard,
+                Card      = Card,
+                OnChosen  = OnTargetChosen
+            });
         }
 
-        private void AddCard(int level)
+        /// <summary>
+        /// The state authority plays the opponent's choice, then the sub effect goes through the same network event as a player's.
+        /// </summary>
+        private void PlayForScriptedOpponent(PlayerRef player, CourtyardSection courtyard)
         {
-            PlayerController player = Context.NetworkGame.GetPlayer(Context.Runner.LocalPlayer);
+            string data = NoCardData;
 
-            player.StartCoroutine(DeferredAddCard(player, level));
+            if (courtyard != null && courtyard.TryChooseDefaultTarget(out int level, out int coverSlot)) {
+                Context.GameplayMode.OnCardAddInCourtyard(player, level, coverSlot);
+
+                data = $"{level}:{coverSlot}";
+            }
+
+            Context.GameplayMode.OnNetworkEventCardEffect(player, Card == null ? -1 : Card.ID, data);
         }
 
-        private System.Collections.IEnumerator DeferredAddCard(PlayerController player, int level)
+        private void OnTargetChosen(int level, int coverSlot)
         {
-            yield return null;
+            GameEvents.OnTurnTimerExpired.RemoveListener(CancelChoice);
 
-            player.OnRequestNewCardInCourtyard(level);
-            player.NetworkEventCardEffect(Card == null ? -1 : Card.ID, level.ToString());
+            PlayerController owner = PlayerController.Local;
+
+            if (owner == null)
+                return;
+            owner.HideCourtyardChoice();
+            owner.OnRequestNewCardInCourtyard(level, coverSlot);
+            owner.NetworkEventCardEffect(Card == null ? -1 : Card.ID, $"{level}:{coverSlot}");
+        }
+
+        /// <summary>
+        /// The turn ended before the choice: the screen closes, no card is added.
+        /// </summary>
+        private void CancelChoice()
+        {
+            GameEvents.OnTurnTimerExpired.RemoveListener(CancelChoice);
+
+            if (PlayerController.Local != null)
+                PlayerController.Local.HideCourtyardChoice();
         }
 
         public override void NetworkEventFunction(PlayerRef playerRef, string data)
         {
             base.Play(playerRef);
         }
+
+        private CourtyardSection GetCourtyard()
+        {
+            if (Context?.GameplayMode?.Shop?.Sections == null)
+                return null;
+            return Context.GameplayMode.Shop.Sections.TryGetValue(ShopType.Courtyard, out var section) ? section as CourtyardSection : null;
+        }
+
+        /// <summary>
+        /// True for a scripted tutorial opponent, on the state authority only (nobody can answer the screen for it).
+        /// </summary>
+        private bool IsScriptedOpponent(PlayerRef playerRef)
+        {
+            return TutorialMatch.IsActive && Context.Runner.IsServer && playerRef != TutorialMatch.HumanRef && playerRef != Context.Runner.LocalPlayer;
+        }
+
+        #endregion
 
         public override List<(string, Sprite)> Draw()
         {

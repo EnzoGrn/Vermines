@@ -51,6 +51,12 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
+        #region UI Elements
+
+        public Sprite PlayedIcon = null;
+
+        #endregion
+
         protected override void UpdateDescription()
         {
             base.UpdateDescription();
@@ -61,14 +67,24 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         public override List<(string, Sprite)> Draw()
         {
-            if (SubEffect != null)
-                return SubEffect.Draw();
-            return base.Draw();
+            List<(string, Sprite)> elements = new() {
+                { (null, PlayedIcon) }
+            };
+
+            if (SubEffect != null) {
+                elements.Add((":", null));
+                elements.AddRange(SubEffect.Draw());
+            }
+
+            return elements;
         }
 
         private void OnEnable()
         {
             UpdateDescription();
+
+            if (PlayedIcon == null)
+                PlayedIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Card");
         }
 
         #region Editor

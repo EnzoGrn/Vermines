@@ -74,9 +74,10 @@ namespace Vermines.Gameplay.Commands
 
         public override CommandResponse Execute()
         {
-            if (!_Player.Hand.Contains(_Card))
+            if (_Card == null)
+                return new CommandResponse(CommandStatus.CriticalError, "CardNotExist", _CardId.ToString());
+            if (_Player.HasStateAuthority && !_Player.Hand.Contains(_Card))
                 return new CommandResponse(CommandStatus.CriticalError, "Recycle_CardNotInHand", _CardId.ToString());
-
             _Player.RemoveCardFromHand(_Card);
             _Shop.ReturnCard(_Card);
 

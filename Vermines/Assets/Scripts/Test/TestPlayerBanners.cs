@@ -78,7 +78,7 @@ namespace Vermines.Test {
         /// Maximum eloquence of the gauge.
         /// </summary>
         [SerializeField]
-        private int _MaxEloquence = 20;
+        private int _MaxEloquence = 19;
 
         /// <summary>
         /// Souls needed to win.

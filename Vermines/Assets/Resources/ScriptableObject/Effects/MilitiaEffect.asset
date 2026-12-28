@@ -31,9 +31,8 @@ MonoBehaviour:
     GameplayMode: {fileID: 0}
     NetworkLobby: {fileID: 0}
     Lobby: {fileID: 0}
-    NetworkMatchmaking: {fileID: 0}
     Matchmaking: {fileID: 0}
   _Type: 8
-  _Description: Earn <b><color=purple>2E</color></b> then you can add a card in the
-    courtyard.
-  _SubEffect: {fileID: 11400000, guid: 3e6b4481da948c743b2a2047b9a383aa, type: 2}
+  _Description: Earn <b><color=purple>3E</color></b> then add a card to the
+    courtyard
+  _SubEffect: {fileID: 11400000, guid: 9b2d5241a82226d409a418d7a0f929c7, type: 2}

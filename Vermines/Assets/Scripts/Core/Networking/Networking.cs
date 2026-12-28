@@ -394,7 +394,7 @@ namespace Vermines.Core.Network {
                     Log($"Session not ready yet, retrying join ({attempt + 1}/{joinAttempts}).");
                 }
 
-                if (runner == null || !result.Ok) {
+                if (runner == null || result == null || !result.Ok) {
                     Debug.LogError($"{peerName} failed to start!");
                     Log($"Starting DisconnectPeerCoroutine() - Peer {peer.ID}.");
 

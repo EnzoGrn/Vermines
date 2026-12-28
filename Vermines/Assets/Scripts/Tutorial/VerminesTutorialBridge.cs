@@ -509,8 +509,8 @@ namespace Vermines.Tutorial.Integration {
         };
 
         /// <summary>
-        /// Cards whose discard power adds a card to the court. The power only works for the local player,
-        /// so the AI discards them, then adds the card itself (GameplayMode.OnCardAddInCourtyard), as the power would.
+        /// Cards whose discard power adds a card to the court.
+        /// AddCardInCourtyardEffect chooses the pile and the card to cover by itself for a scripted opponent.
         /// </summary>
         private static readonly HashSet<string> _AIRefillCards = new() {
             "epistula_regia", "armiger"
@@ -547,14 +547,8 @@ namespace Vermines.Tutorial.Integration {
 
             ICard refill = player.Hand.FirstOrDefault(card => _AIRefillCards.Contains(TutorialCardIds.Key(card)));
 
-            if (refill != null && CourtCards().Count <= courtToKeep) {
+            if (refill != null && CourtCards().Count <= courtToKeep)
                 yield return PlayAIAction(index, new ScriptedAction(VerminesTutorialActions.DiscardCard, TutorialCardIds.Key(refill), actionDelay));
-
-                GameplayMode gameplay = Gameplay;
-
-                if (gameplay != null && player.Object != null)
-                    gameplay.OnCardAddInCourtyard(player.Object.InputAuthority, 1);
-            }
 
             int  partisansInHand = player.Hand.Count(card => card.Data.Type == CardType.Partisan);
             ICard        victim = player.PlayedCards.OrderByDescending(card => card.Data.CurrentSouls).FirstOrDefault();
@@ -715,7 +709,7 @@ namespace Vermines.Tutorial.Integration {
 
             foreach (var section in gameplay.Shop.Sections) {
                 if (section.Value is CourtyardSection courtyard) {
-                    foreach (ICard card in courtyard.AvailableCards.Values.Concat(courtyard.Deck1).Concat(courtyard.Deck2)) {
+                    foreach (ICard card in courtyard.GetAllCards()) {
                         if (card != null)
                             owned.Add(card.ID);
                     }
@@ -749,8 +743,10 @@ namespace Vermines.Tutorial.Integration {
 
             deck.Insert(0, card);
 
-            if (courtyard.AvailableCards.Values.Any(c => c == null))
-                courtyard.AddCard(card.Data.Level == 2 ? 2 : 1);
+            int level = card.Data.Level == 2 ? 2 : 1;
+
+            if (!courtyard.IsRowFull(level))
+                courtyard.AddCard(level);
             RefreshShop(gameplay, ShopType.Courtyard);
         }
 

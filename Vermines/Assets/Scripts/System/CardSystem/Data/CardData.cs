@@ -44,6 +44,28 @@ namespace Vermines.CardSystem.Data {
             }
         }
 
+        /// <summary>
+        /// A reserve card is created at the start of the game but is neither in the shop nor in a starting deck:
+        /// only an effect can bring it into the game (e.g. Maledictus Aurum, placed by the god Scortopheles).
+        /// It can't be bought nor recycled.
+        /// </summary>
+        public bool IsReserveCard = false;
+
+        /// <summary>
+        /// Number of exemplars of a reserve card created for each player of the game.
+        /// </summary>
+        [SerializeField]
+        private int _ReserveExemplarsPerPlayer = 1;
+
+        public int ReserveExemplarsPerPlayer
+        {
+            get => IsReserveCard ? Mathf.Max(0, _ReserveExemplarsPerPlayer) : 0;
+            set
+            {
+                _ReserveExemplarsPerPlayer = Mathf.Max(0, value);
+            }
+        }
+
         #endregion
 
         #region Properties
@@ -177,7 +199,7 @@ namespace Vermines.CardSystem.Data {
         /// </summary>
         public bool CanBeRecycled()
         {
-            if (Type != CardType.Tools)
+            if (Type != CardType.Tools || IsReserveCard)
                 return false;
             if (Exemplars > 0)
                 return true;
@@ -392,6 +414,22 @@ namespace Vermines.CardSystem.Data {
         #endregion
 
         #region Helpers
+
+        /// <summary>
+        /// True when one of the effects must run whenever the card is discarded,
+        /// even through a discard "without effect" (e.g. the end of turn discard of the whole hand).
+        /// </summary>
+        public bool HasForcedDiscardEffect()
+        {
+            if (Effects == null)
+                return false;
+            foreach (AEffect effect in Effects) {
+                if (effect != null && (effect.Type & EffectType.Discard) != 0 && effect.IsForcedOnDiscard)
+                    return true;
+            }
+
+            return false;
+        }
 
         public bool CanBeDiscard()
         {

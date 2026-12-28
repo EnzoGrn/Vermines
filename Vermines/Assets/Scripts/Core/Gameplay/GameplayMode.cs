@@ -34,7 +34,7 @@ namespace Vermines.Core {
         private GameplayType _Type;
 
         public int SoulsLimit = 100;
-        public int MaxEloquence = 20;
+        public int MaxEloquence = 19;
         public int BonusSoulsPerFamilyCardSacrified = 2;
 
         /// <summary>Seconds each player has per turn. 0 disables the timer.</summary>
@@ -347,7 +347,7 @@ namespace Vermines.Core {
         #region RPCs Events
 
         public virtual void OnBuyCard(PlayerRef player, ShopType shopType, int cardID) { }
-        public virtual void OnCardAddInCourtyard(PlayerRef player, int level) { }
+        public virtual void OnCardAddInCourtyard(PlayerRef player, int level, int coverSlot = -1) { }
 
         public virtual void OnCardPlayed(PlayerRef player, int cardID) { }
         public virtual void OnDiscardCard(PlayerRef player, int cardID, bool hasEffect = true) { }

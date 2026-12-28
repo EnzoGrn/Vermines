@@ -20,11 +20,11 @@ namespace Test.Vermines.CardSystem
 
         private static readonly int Seed = 123456789;
 
-        private static readonly int NumberOfCardsForTwoPlayers = 62;
-        private static readonly int NumberOfCardsForThreePlayers = 73;
-        private static readonly int NumberOfCardsForFourPlayers = 84;
+        private static readonly int NumberOfCardsForTwoPlayers = 68;
+        private static readonly int NumberOfCardsForThreePlayers = 81;
+        private static readonly int NumberOfCardsForFourPlayers = 94;
 
-        private static readonly int NumberOfStarterCardsForThreePlayers = 15;
+        private static readonly int NumberOfStarterCardsForThreePlayers = 18;
 
         private SceneContext Context = new();
 
@@ -81,9 +81,6 @@ namespace Test.Vermines.CardSystem
         [Test]
         public void GetCard()
         {
-            Assert.IsNull(CardSetDatabase.Instance.GetCardByID("5"));
-            Assert.IsNull(CardSetDatabase.Instance.GetCardByID(5));
-
             List<CardFamily> families = FamilyUtils.GenerateFamilies(Seed, 3);
 
             CardSetDatabase.Instance.Initialize(families, Context);

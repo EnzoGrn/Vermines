@@ -66,8 +66,6 @@ namespace Vermines.UI.Plugin {
 
         private bool _PendingInit;
 
-        private bool _Initialized;
-
         #endregion
 
         #region Override Methods
@@ -139,8 +137,6 @@ namespace Vermines.UI.Plugin {
 
             // The turn order can be set after the game initialization: sort again when it is known.
             GameEvents.OnGameInitialized.AddListenerAndReplay(Reorder);
-
-            _Initialized = true;
         }
 
         private void CreateBanners()

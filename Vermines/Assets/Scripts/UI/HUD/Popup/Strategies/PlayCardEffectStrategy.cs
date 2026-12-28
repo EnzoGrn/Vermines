@@ -34,9 +34,9 @@ public class PlayCardEffectStrategy : IDiscardPopupStrategy
 
     public void OnConfirm()
     {
-        card.HasBeenActivatedThisTurn = true;
 
-        effect.Play(PlayerController.Local.Context.Runner.LocalPlayer);
+        // Sent to the state authority, which plays the card's activable effects on every peer (PlayerController.RPC_ActivateEffect).
+        PlayerController.Local.OnActiveEffectActivated(card.ID);
     }
 
     public void OnCancel()

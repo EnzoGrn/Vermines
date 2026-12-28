@@ -135,6 +135,10 @@ MonoBehaviour:
     m_Key: Table_Discard_CardNotDiscardable
     m_Metadata:
       m_Items: []
+  - m_Id: 60300000000000001
+    m_Key: Sacrifice_SourceCard
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

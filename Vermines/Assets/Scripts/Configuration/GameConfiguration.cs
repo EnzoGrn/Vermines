@@ -16,7 +16,7 @@ namespace Vermines.Configuration {
 
         #region Game rules configuration
 
-        public int MaxEloquence                      = 20;
+        public int MaxEloquence                      = 19;
         public int EloquenceToStartWith              =  0;
         public int NumberOfEloquencesEarnInGainPhase =  2;
 

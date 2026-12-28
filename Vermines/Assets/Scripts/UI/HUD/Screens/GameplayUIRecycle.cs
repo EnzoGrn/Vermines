@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Vermines.CardSystem.Enumerations;
+using Vermines.CardSystem.Elements;
 using Vermines.Player;
 using Vermines.UI.Card;
 using Vermines.UI.Utils;
@@ -140,12 +141,14 @@ namespace Vermines.UI.Screen
 
         private void OnButtonValidate()
         {
-            foreach (var card in _recycleHandler.SelectedCards)
-            {
-                PlayerController.Local.OnRecycle(card.ID);
-            }
+            // Closes the screen before sending the requests: on the host (and in a lesson) a recycle is processed at once,
+            // and a screen opened by a recycle effect (choice, prompt) must not be the one closed here.
+            List<ICard> selectedCards = new(_recycleHandler.SelectedCards);
 
             CleanupAndClose();
+
+            foreach (ICard card in selectedCards)
+                PlayerController.Local.OnRecycle(card.ID);
         }
 
         private void OnButtonCancel()

@@ -53,18 +53,21 @@ namespace Vermines.UI
         {
             _ScreenLookup = new Dictionary<Type, GameplayUIScreen>();
 
-            foreach (var screen in _Screens)
-            {
-                var screenType = screen.GetType();
+            // Exact types first: a screen that derives from another screen (e.g. GameplayUIPlaySacrificedEffect from GameplayUIRebornEffect) must not take, or collide with, the key of its parent screen.
+            foreach (var screen in _Screens) {
+                if (!_ScreenLookup.TryAdd(screen.GetType(), screen))
+                    Debug.LogError($"Awake() - Screen type '{screen.GetType().Name}' is registered twice.");
+            }
+
+            foreach (var screen in _Screens) {
+                var screenType = screen.GetType().BaseType;
 
                 screen.Controller = this;
 
-                while (true)
-                {
-                    _ScreenLookup.Add(screenType, screen);
+                // Parent types are only a fallback, used when no screen of that exact type exists.
+                while (screenType != null && screenType != typeof(GameplayUIScreen) && typeof(GameplayUIScreen).IsAssignableFrom(screenType)) {
+                    _ScreenLookup.TryAdd(screenType, screen);
 
-                    if (screenType.BaseType == null || typeof(GameplayUIScreen).IsAssignableFrom(screenType) == false || screenType.BaseType == typeof(GameplayUIScreen))
-                        break;
                     screenType = screenType.BaseType;
                 }
 

@@ -10,6 +10,11 @@ namespace Vermines.Gameplay.Commands.Deck
     public class DrawCommand : ICommand
     {
 
+        /// <summary>
+        /// Raised on the state authority each time a player draws a card from their deck (e.g. Bellator, OnCardDrawnEffect).
+        /// </summary>
+        public static event System.Action<PlayerController, ICard> CardDrawn;
+
         private PlayerController _Player;
 
         public DrawCommand(PlayerController player)
@@ -25,6 +30,8 @@ namespace Vermines.Gameplay.Commands.Deck
                 return new CommandResponse(CommandStatus.Failure, $"Player {_Player.Object.InputAuthority} does not have any card left in his deck.");
 
             _Player.DrawCardToHand(card);
+
+            CardDrawn?.Invoke(_Player, card);
 
             return new CommandResponse(CommandStatus.Success, $"Player {_Player.Object.InputAuthority} drew a card.");
         }

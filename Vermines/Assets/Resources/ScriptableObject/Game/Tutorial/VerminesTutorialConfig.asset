@@ -317,10 +317,10 @@ MonoBehaviour:
         PlacedInterludeId: pose_nuntius_regius
         EffectInterludeId: effet_nuntius_regius
         EffectMoment: 0
-      - CardId: cruce_signatus
-        OfferInterludeId: offre_cruce_signatus
-        PlacedInterludeId: pose_cruce_signatus
-        EffectInterludeId: effet_cruce_signatus
+      - CardId: lux_dux
+        OfferInterludeId: offre_lux_dux
+        PlacedInterludeId: pose_lux_dux
+        EffectInterludeId: effet_lux_dux
         EffectMoment: 1
       TurnsBetweenOffers: 2
       Tips:

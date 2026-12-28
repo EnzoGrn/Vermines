@@ -7,6 +7,7 @@ namespace Vermines.Gameplay.Cards.Effect {
     using Vermines.CardSystem.Data.Effect;
     using Vermines.CardSystem.Elements;
     using Vermines.CardSystem.Enumerations;
+    using Vermines.Tutorial.Integration;
     using Vermines.Player;
 
     [CreateAssetMenu(fileName = "New Effect", menuName = "Vermines/Card System/Card/Effects/Sacrifice/Sacrifice cards.")]
@@ -52,53 +53,132 @@ namespace Vermines.Gameplay.Cards.Effect {
         #region UI Elements
 
         public Sprite SacrificedIcon = null;
-        public Sprite SoulIcon       = null;
         public Sprite Then           = null;
 
         #endregion
 
+        #region Targets
+
+        /// <summary>
+        /// The partisans this effect can sacrifice: the partisans on the player's table, except the card carrying the effect
+        /// (the effect asks for another partisan).
+        /// </summary>
+        public List<ICard> GetTargets(PlayerController player)
+        {
+            List<ICard> targets = new List<ICard>();
+
+            if (player == null)
+                return targets;
+            foreach (ICard card in player.PlayedCards) {
+                if (card?.Data != null && card.Data.Type == CardType.Partisan && !IsSource(card))
+                    targets.Add(card);
+            }
+
+            return targets;
+        }
+
+        /// <summary>
+        /// True when the card is the one carrying this effect: it cannot sacrifice itself.
+        /// </summary>
+        public bool IsSource(ICard card)
+        {
+            return card != null && Card != null && card.ID == Card.ID;
+        }
+
+        #endregion
+
+        /// <summary>
+        /// Without a partisan to sacrifice, the effect is still played when it has a sub effect (it goes straight to it).
+        /// </summary>
         public override bool CanBePlayed(PlayerRef player, out string reasonKey)
         {
             PlayerController controller = Context.NetworkGame.GetPlayer(player);
-            if (controller.PlayedCards.Count == 0)
-            {
-                reasonKey = "skipped.remove_no_target";
-                return false;
+
+            if (GetTargets(controller).Count > 0) {
+                reasonKey = null;
+
+                return true;
             }
-            reasonKey = null;
-            return true;
+            if (SubEffect != null)
+                return SubEffect.CanBePlayed(player, out reasonKey);
+            reasonKey = "skipped.remove_no_target";
+
+            return false;
         }
 
         public override void Play(PlayerRef playerRef)
         {
             PlayerController player = Context.NetworkGame.GetPlayer(playerRef);
 
-            if (!CanBePlayed(playerRef, out string reasonKey))
-            {
-                if (playerRef == Context.Runner.LocalPlayer)
-                    GameEvents.OnEffectSkipped.Invoke(Card, reasonKey);
+            if (IsScriptedOpponent(playerRef)) {
+                PlayForScriptedOpponent(playerRef, player);
 
                 return;
             }
 
+            // Only the owner answers the effect; the other peers get the result through the network event.
+            if (playerRef != Context.Runner.LocalPlayer)
+                return;
+            if (!CanBePlayed(playerRef, out string reasonKey)) {
+                GameEvents.OnEffectSkipped.Invoke(Card, reasonKey);
 
-            if (playerRef == Context.Runner.LocalPlayer) {
-                GameEvents.OnEffectPromptRequested.Invoke(new EffectPrompt(EffectPromptKind.Sacrifice, CardType.None, Card));
-                GameEvents.OnCardSacrificedRequested.AddListener(OnSacrificed);
-                GameEvents.OnTurnTimerExpired.AddListener(CancelPrompt);
+                return;
             }
+
+            // Nobody to sacrifice: no sacrifice prompt, the sub effect is played on every peer.
+            if (GetTargets(player).Count == 0) {
+                player.NetworkEventCardEffect(Card == null ? -1 : Card.ID);
+
+                return;
+            }
+
+            GameEvents.OnEffectPromptRequested.Invoke(new EffectPrompt(EffectPromptKind.Sacrifice, CardType.None, Card));
+            GameEvents.OnCardSacrificedRequested.AddListener(OnSacrificed);
+            GameEvents.OnTurnTimerExpired.AddListener(CancelPrompt);
         }
 
         public void OnSacrificed(ICard card)
         {
             PlayerController player = Context.NetworkGame.GetPlayer(Context.Runner.LocalPlayer);
 
+            // The table refuses the card carrying the effect (GameplayUITable.OnCardClicked): the prompt stays open.
+            if (card == null || IsSource(card))
+                return;
             GameEvents.OnCardSacrificedRequested.RemoveListener(OnSacrificed);
-            GameEvents.OnEffectPromptClosed.Invoke(EffectPromptKind.Sacrifice);
             GameEvents.OnTurnTimerExpired.RemoveListener(CancelPrompt);
 
+            // Sent before the prompt closes: closing it can end the gain phase (GameplayUIGainSummary).
             player.OnCardSacrificed(card.ID);
             player.NetworkEventCardEffect(Card == null ? -1 : Card.ID);
+
+            GameEvents.OnEffectPromptClosed.Invoke(EffectPromptKind.Sacrifice);
+        }
+
+        /// <summary>
+        /// The state authority answers for a scripted tutorial opponent: it sacrifices its partisan worth the most souls,
+        /// then the sub effect goes through the same network event as a player's (alone when there is nobody to sacrifice).
+        /// </summary>
+        private void PlayForScriptedOpponent(PlayerRef playerRef, PlayerController player)
+        {
+            ICard best = null;
+
+            foreach (ICard card in GetTargets(player)) {
+                if (best == null || card.Data.CurrentSouls > best.Data.CurrentSouls)
+                    best = card;
+            }
+
+            if (best != null)
+                Context.GameplayMode.OnCardSacrificed(playerRef, best.ID);
+            if (best != null || SubEffect != null)
+                Context.GameplayMode.OnNetworkEventCardEffect(playerRef, Card == null ? -1 : Card.ID, string.Empty);
+        }
+
+        /// <summary>
+        /// True for a scripted tutorial opponent, on the state authority only (nobody can answer the table for it).
+        /// </summary>
+        private bool IsScriptedOpponent(PlayerRef playerRef)
+        {
+            return TutorialMatch.IsActive && Context.Runner.IsServer && playerRef != TutorialMatch.HumanRef && playerRef != Context.Runner.LocalPlayer;
         }
 
         private void CancelPrompt()
@@ -115,9 +195,7 @@ namespace Vermines.Gameplay.Cards.Effect {
         public override List<(string, Sprite)> Draw()
         {
             List<(string, Sprite)> elements = new() {
-                { (null  , SacrificedIcon) },
-                { ($"+ X", null)           },
-                { (null  , SoulIcon)       }
+                { (null  , SacrificedIcon) }
             };
 
             if (SubEffect != null) {
@@ -147,8 +225,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
             if (SacrificedIcon == null)
                 SacrificedIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_Other_Partisan_Card");
-            if (SoulIcon == null)
-                SoulIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Souls");
             if (Then == null)
                 Then = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
         }

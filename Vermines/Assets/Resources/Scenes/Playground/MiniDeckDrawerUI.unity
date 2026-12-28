@@ -650,7 +650,7 @@ MonoBehaviour:
   - Poutrelaloutre
   _FillDecks: 0
   _ShowTurnButtons: 1
-  _MaxEloquence: 20
+  _MaxEloquence: 19
   _SoulsLimit: 100
   _SoulsOverflowMargin: 30
 --- !u!4 &1588224463

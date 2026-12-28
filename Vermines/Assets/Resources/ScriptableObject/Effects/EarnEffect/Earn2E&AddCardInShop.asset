@@ -31,10 +31,8 @@ MonoBehaviour:
     GameplayMode: {fileID: 0}
     NetworkLobby: {fileID: 0}
     Lobby: {fileID: 0}
-    NetworkMatchmaking: {fileID: 0}
     Matchmaking: {fileID: 0}
-  _Description: Earn <b><color=purple>2E</color></b> then you can add a card in the
-    courtyard.
+  _Description: Earn <b><color=purple>2E</color></b> then add a card to the courtyard
   _Amount: 2
   _DataToEarn: 0
   _Everyone: 0

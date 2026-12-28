@@ -27,7 +27,9 @@ namespace Vermines.Tutorial.Integration {
     ///   court_button, market_button, back_button, nav:&lt;button name&gt;
     ///   effect_choice:0..n (button of an effect, by its index in the card: the dagger's sacrifice is effect_choice:0),
     ///   popup_confirm, popup_cancel (shop popup and yes/no popups), recycle_validate, recycle_cancel,
-    ///   gain_summary, gain_summary_close, table_screen, table_close, discard_slot
+    ///   gain_summary, gain_summary_close, table_screen, table_close (the city button when the table has no close button), discard_slot
+    ///   court_pile:1, court_pile:2 (pile buttons of the courtyard choice), court_cover:0..3 (card to cover when the row is full),
+    ///   court_choice_back
     ///   (back_button is also the close button of the shops)
     ///   go:&lt;GameObject name&gt; (any object of the scene, found by name by the package when the step starts)
     /// Card IDs are the card names in lowercase with '_' (see TutorialCardIds).
@@ -81,6 +83,7 @@ namespace Vermines.Tutorial.Integration {
             ScanNavigation();
             ScanScreens();
             ScanEffectChoices();
+            ScanCourtyardChoice();
 
             _Scanner = null;
         }
@@ -135,7 +138,7 @@ namespace Vermines.Tutorial.Integration {
         private static ShopUIController FindShopOf(Transform display, ShopUIController[] shops)
         {
             foreach (ShopUIController shop in shops) {
-                if (shop != null && shop.cardSlotRoot != null && display.IsChildOf(shop.cardSlotRoot))
+                if (shop != null && shop.ContainsSlot(display))
                     return shop;
             }
 
@@ -215,6 +218,21 @@ namespace Vermines.Tutorial.Integration {
             }
         }
 
+        /// <summary>
+        /// First active button of the navigation bar whose name (as a tutorial key) contains this text.
+        /// </summary>
+        private static Button FindNavButton(string nameContains)
+        {
+            foreach (NavBarWidget nav in Object.FindObjectsByType<NavBarWidget>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) {
+                foreach (Button button in nav.GetComponentsInChildren<Button>(false)) {
+                    if (TutorialCardIds.Key(button.gameObject.name).Contains(nameContains))
+                        return button;
+                }
+            }
+
+            return null;
+        }
+
         private static void ScanScreens()
         {
             foreach (GameplayUIShop shop in Object.FindObjectsByType<GameplayUIShop>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) {
@@ -229,7 +247,11 @@ namespace Vermines.Tutorial.Integration {
 
             foreach (GameplayUITable table in Object.FindObjectsByType<GameplayUITable>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) {
                 Tag(table.gameObject, "table_screen");
-                TagButton(table.TutorialCloseButton, "table_close");
+                // The table has no close button any more: it's left with the city button of the navigation bar.
+                if (table.TutorialCloseButton != null)
+                    TagButton(table.TutorialCloseButton, "table_close");
+                else
+                    TagButton(FindNavButton("city"), "table_close");
 
                 if (table.TutorialDiscardSlot != null)
                     Tag(table.TutorialDiscardSlot.gameObject, "discard_slot");
@@ -294,6 +316,34 @@ namespace Vermines.Tutorial.Integration {
                     Tag(button.gameObject, "effect_choice:" + index);
                 }
             }
+        }
+
+        /// <summary>
+        /// The screen an effect opens to add a card to the courtyard: the two pile buttons, then the cards of a full row.
+        /// </summary>
+        private static void ScanCourtyardChoice()
+        {
+            foreach (GameplayUICourtyardChoice screen in Object.FindObjectsByType<GameplayUICourtyardChoice>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) {
+                if (IsActive(screen.TutorialPile1Button))
+                    TagButton(screen.TutorialPile1Button, "court_pile:1");
+                if (IsActive(screen.TutorialPile2Button))
+                    TagButton(screen.TutorialPile2Button, "court_pile:2");
+                if (IsActive(screen.TutorialBackButton))
+                    TagButton(screen.TutorialBackButton, "court_choice_back");
+                if (screen.TutorialCoverSlots == null)
+                    continue;
+                for (int i = 0; i < screen.TutorialCoverSlots.Count; i++) {
+                    ShopCardSlot slot = screen.TutorialCoverSlots[i];
+
+                    if (slot != null && slot.gameObject.activeInHierarchy)
+                        Tag(slot.gameObject, "court_cover:" + i);
+                }
+            }
+        }
+
+        private static bool IsActive(Button button)
+        {
+            return button != null && button.gameObject.activeInHierarchy;
         }
 
         private static void TagButton(Button button, string id)

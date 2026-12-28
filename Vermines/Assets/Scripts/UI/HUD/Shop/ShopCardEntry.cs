@@ -8,11 +8,17 @@ namespace Vermines.UI.Shop
         public bool IsNew;
         public int StackCount;
 
-        public ShopCardEntry(ICard data, bool isNew = false, int stackCount = 1)
+        /// <summary>
+        /// Courtyard: number of cards under this one in its slot.
+        /// </summary>
+        public int CoveredCount;
+
+        public ShopCardEntry(ICard data, bool isNew = false, int stackCount = 1, int coveredCount = 0)
         {
             Data = data;
             IsNew = isNew;
             StackCount = stackCount;
+            CoveredCount = coveredCount;
         }
     }
 }

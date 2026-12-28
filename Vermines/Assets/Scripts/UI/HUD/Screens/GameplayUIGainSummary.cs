@@ -8,6 +8,7 @@ using Vermines.Gameplay.Phases.Data;
 using Vermines.Player;
 using Vermines.CardSystem.Elements;
 using Vermines.Core.Player;
+using Vermines.Gameplay.Cards.Effect;
 using System.Linq;
 
 namespace Vermines.UI.Screen
@@ -149,6 +150,24 @@ namespace Vermines.UI.Screen
             Controller.RemoveLastScreen();
             Controller.Hide();
 
+            // An effect of the gain phase (e.g. Proles Caduca) asked for a choice before this summary hid its screen:
+            // its screen comes back, and the turn goes on once the choice is made.
+            if (EffectPromptState.TryGetCurrent(out EffectPrompt prompt)) {
+                WaitForPendingPrompt();
+
+                GameEvents.OnEffectPromptRequested.Invoke(prompt);
+
+                return;
+            }
+
+            ContinueTurn();
+        }
+
+        /// <summary>
+        /// What closing the summary does: next phase, or the table when a played card has an effect to activate.
+        /// </summary>
+        private void ContinueTurn()
+        {
             List<ICard> playedCards = PlayerController.Local.PlayedCards.ToList();
 
             if (playedCards.Find(c => c.Data.HasEffectOfType(EffectType.Activate)) == null)
@@ -159,6 +178,33 @@ namespace Vermines.UI.Screen
             }
             else
                 Controller.Show<GameplayUITable>();
+        }
+
+        private void WaitForPendingPrompt()
+        {
+            StopWaitingForPrompt();
+
+            GameEvents.OnEffectPromptClosed.AddListener(OnPendingPromptClosed);
+            GameEvents.OnTurnTimerExpired.AddListener(StopWaitingForPrompt);
+            GameEvents.OnPhaseChanged.AddListener(OnPhaseChangedWhileWaiting);
+        }
+
+        private void StopWaitingForPrompt()
+        {
+            GameEvents.OnEffectPromptClosed.RemoveListener(OnPendingPromptClosed);
+            GameEvents.OnTurnTimerExpired.RemoveListener(StopWaitingForPrompt);
+            GameEvents.OnPhaseChanged.RemoveListener(OnPhaseChangedWhileWaiting);
+        }
+
+        private void OnPendingPromptClosed(EffectPromptKind kind)
+        {
+            StopWaitingForPrompt();
+            ContinueTurn();
+        }
+
+        private void OnPhaseChangedWhileWaiting(Vermines.Gameplay.Phases.Enumerations.PhaseType phase)
+        {
+            StopWaitingForPrompt();
         }
 
         private void OnGainPhaseResolved(PlayerRef player, GainSummaryData summary)
