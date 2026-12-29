@@ -215,9 +215,55 @@ namespace Test.Vermines.ShopSystem {
 
             Assert.AreEqual(first, courtyard.BuyCard(first.ID));
             Assert.AreEqual(2, courtyard.GetSlotCount(1));
-            Assert.AreEqual(second, courtyard.GetTopCard(1, 0), "The next cards move left.");
+            Assert.IsNull(courtyard.GetTopCard(1, 0), "The emptied slot stays in place.");
+            Assert.AreEqual(second, courtyard.GetTopCard(1, 1), "The other cards don't move.");
             Assert.IsFalse(courtyard.HasCard(first.ID));
             Assert.IsNull(courtyard.BuyCard(first.ID));
+        }
+
+        [Test]
+        public void ANewCardFillsTheFirstEmptySlot()
+        {
+            CourtyardSection courtyard = CreateCourtyard();
+            ICard first = courtyard.GetTopCard(1, 0);
+            ICard third = courtyard.GetTopCard(1, 2);
+
+            courtyard.BuyCard(first.ID);
+
+            ICard added = courtyard.AddCard(1);
+
+            Assert.AreEqual(added, courtyard.GetTopCard(1, 0));
+            Assert.AreEqual(third, courtyard.GetTopCard(1, 2));
+            Assert.AreEqual(3, courtyard.GetSlotCount(1));
+        }
+
+        [Test]
+        public void AnEmptySlotKeepsTheRowOpen()
+        {
+            CourtyardSection courtyard = CreateCourtyard();
+
+            FillRow(courtyard, 1);
+            courtyard.BuyCard(courtyard.GetTopCard(1, 1).ID);
+
+            Assert.IsFalse(courtyard.IsRowFull(1));
+            Assert.IsFalse(courtyard.AvailableCards.ContainsKey(CourtyardSection.SlotKey(1, 1)));
+
+            ICard added = courtyard.AddCard(1);
+
+            Assert.AreEqual(added, courtyard.GetTopCard(1, 1));
+            Assert.IsTrue(courtyard.IsRowFull(1));
+        }
+
+        [Test]
+        public void BuyingTheLastCardRemovesTheEmptySlotsAtTheEnd()
+        {
+            CourtyardSection courtyard = CreateCourtyard();
+            ICard last = courtyard.GetTopCard(1, 2);
+
+            courtyard.BuyCard(last.ID);
+
+            Assert.AreEqual(2, courtyard.Row1.Count);
+            Assert.AreEqual(2, courtyard.GetSlotCount(1));
         }
 
         [Test]

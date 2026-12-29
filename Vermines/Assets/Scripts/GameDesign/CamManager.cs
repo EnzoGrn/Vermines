@@ -221,10 +221,10 @@ public class CamManager : MonoBehaviour {
                 Debug.Log("[CamManager]: Resume Npc Routine now");
                 break;
             case CamSplineType.MainViewToCourtyard:
-                gameplayUIController.ShowWithParams<GameplayUIShop, ShopType>(ShopType.Courtyard, lastScreen);
+                gameplayUIController.Show<GameplayUICourtyard>(lastScreen);
                 break;
             case CamSplineType.MarketToCourtyard:
-                gameplayUIController.ShowWithParams<GameplayUIShop, ShopType>(ShopType.Courtyard, lastScreen);
+                gameplayUIController.Show<GameplayUICourtyard>(lastScreen);
                 break;
             case CamSplineType.MainViewToMarket:
                 gameplayUIController.ShowWithParams<GameplayUIShop, ShopType>(ShopType.Market, lastScreen);
@@ -273,11 +273,11 @@ public class CamManager : MonoBehaviour {
                 Debug.Log("[CamManager]: Resume Npc Routine now");
                 break;
             case CamSplineType.MainViewToCourtyard:
-                gameplayUIController.ShowWithParams<GameplayUIShop, ShopType>(ShopType.Courtyard, lastScreen);
+                gameplayUIController.Show<GameplayUICourtyard>(lastScreen);
                 _routineManager.InterruptNpcRoutine();
                 break;
             case CamSplineType.MarketToCourtyard:
-                gameplayUIController.ShowWithParams<GameplayUIShop, ShopType>(ShopType.Courtyard, lastScreen);
+                gameplayUIController.Show<GameplayUICourtyard>(lastScreen);
                 _routineManager.InterruptNpcRoutine();
                 break;
             case CamSplineType.MainViewToMarket:

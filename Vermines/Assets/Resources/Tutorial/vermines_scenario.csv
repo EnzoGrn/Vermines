@@ -5,7 +5,7 @@ lecon_01;l01_eloquence;bulle;L'éloquence;Voici ton éloquence : c'est la monnai
 lecon_01;l01_recap;bulle;;Au début de ton tour, ce récapitulatif te montre ce que tu as gagné. Ferme-le pour commencer à jouer.;gain_summary_close;;;;tapoter;;;evenement;phase_changed;Action;1;;phase_suivante;;;Le récapitulatif apparaît après la bannière de tour
 lecon_01;l01_cour;bulle;La cour;Va dans la cour.;court_button;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;shop_opened / shop_closed : courtyard ou market
 lecon_01;l01_pretre;bulle;;Achète ce prêtre : clique dessus.;court:antistes;;;non;tapoter;;;evenement;card_clicked;antistes;1;;autre;;;
-lecon_01;l01_achat;bulle;;Confirme l'achat : il coûte 5 d'éloquence.;popup_confirm;;;;tapoter;;;evenement;card_bought;antistes;1;;acheter:antistes;;;
+lecon_01;l01_achat;bulle;;Clique sur Acheter pour confirmer : il coûte 5 d'éloquence.;court_buy;;;;tapoter;;;evenement;card_bought;antistes;1;;acheter:antistes;;;
 lecon_01;l01_achat_defausse;narrateur;;Les cartes achetées vont dans ta défausse, pas dans ta main.;;;;;;;;bouton;;;;;aucune;;;
 lecon_01;l01_retour;bulle;;Reviens à ton plateau.;back_button;;;non;tapoter;;;evenement;shop_closed;courtyard;1;;autre;;;
 lecon_01;l01_table;bulle;Ta table;Ouvre ta table de jeu : c'est ici que tu joueras tes cartes.;table_button;;;;tapoter;;;clic_cible;;;;;aucune;;;
@@ -77,14 +77,14 @@ lecon_04/conseil_armiger;l04_conseil_armiger;bulle;Conseil;L'Armiger coûte 4 d'
 lecon_04/offre_nuntius_regius;l04_nuntius_arrive;narrateur;Une carte puissante !;Un Nuntius Regius vient d'arriver dans la cour, et tu as assez d'éloquence pour te l'offrir !\nAu début de chacun de tes tours, il te rapportera 3 âmes et une carte. Parfait pour atteindre ton objectif.;;;;;;;;bouton;;;;;aucune;;;Proposé au début de ta phase d'action quand tu as 7 d'éloquence ou plus
 lecon_04/offre_nuntius_regius;l04_nuntius_cour;bulle;;Va dans la cour.;court_button;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
 lecon_04/offre_nuntius_regius;l04_nuntius_clic;bulle;;Achète le Nuntius Regius : clique dessus.;court:nuntius_regius;;;non;tapoter;;;evenement;card_clicked;nuntius_regius;1;;autre;;;
-lecon_04/offre_nuntius_regius;l04_nuntius_achat;bulle;;Confirme l'achat.;popup_confirm;;;;tapoter;;;evenement;card_bought;nuntius_regius;1;;acheter:nuntius_regius;;;
+lecon_04/offre_nuntius_regius;l04_nuntius_achat;bulle;;Clique sur Acheter pour confirmer l'achat.;court_buy;;;;tapoter;;;evenement;card_bought;nuntius_regius;1;;acheter:nuntius_regius;;;
 lecon_04/offre_nuntius_regius;l04_nuntius_ensuite;narrateur;;Il est dans ta défausse. Quand tu le piocheras, pose-le sur ta table pour profiter de son pouvoir.;;;non;;;;;bouton;;;;;aucune;;;
 lecon_04/pose_nuntius_regius;l04_nuntius_pose;bulle;;Ton Nuntius Regius est en place. Au début de chacun de tes tours, son pouvoir se déclenchera tout seul : 3 âmes et une carte.;table:nuntius_regius;;;;;;;bouton;;;;;aucune;;;
 lecon_04/effet_nuntius_regius;l04_nuntius_effet;bulle;;Regarde ton score : ton Nuntius Regius vient de te rapporter 3 âmes, et une carte de plus dans ta main !;my_souls;;;;;;;bouton;;;;;aucune;;;Premier tour où il est sur ta table
 lecon_04/offre_lux_dux;l04_cruce_arrive;narrateur;Une carte puissante !;Un Lux Dux vient d'arriver dans la cour, et tu as de quoi te l'offrir !\nTant qu'il est sur ta table, chaque carte que tu ajoutes dans la cour te rapporte 5 âmes.;;;;;;;;bouton;;;;;aucune;;;Proposé au moins 2 tours après le Nuntius Regius, quand tu as 14 d'éloquence ou plus
 lecon_04/offre_lux_dux;l04_cruce_cour;bulle;;Va dans la cour.;court_button;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
 lecon_04/offre_lux_dux;l04_cruce_clic;bulle;;Achète le Lux Dux : clique dessus.;court:lux_dux;;;non;tapoter;;;evenement;card_clicked;lux_dux;1;;autre;;;
-lecon_04/offre_lux_dux;l04_cruce_achat;bulle;;Confirme l'achat.;popup_confirm;;;;tapoter;;;evenement;card_bought;lux_dux;1;;acheter:lux_dux;;;
+lecon_04/offre_lux_dux;l04_cruce_achat;bulle;;Clique sur Acheter pour confirmer l'achat.;court_buy;;;;tapoter;;;evenement;card_bought;lux_dux;1;;acheter:lux_dux;;;
 lecon_04/offre_lux_dux;l04_cruce_ensuite;narrateur;;Il est dans ta défausse. Quand tu le piocheras, pose-le sur ta table, puis ajoute des cartes dans la cour.;;;non;;;;;bouton;;;;;aucune;;;
 lecon_04/pose_lux_dux;l04_cruce_pose;bulle;;Ton Lux Dux est en place. Maintenant, chaque carte que tu ajoutes dans la cour te rapporte 5 âmes : défausse une Epistula Regia ou un Armiger, ou active une Militia !;table:lux_dux;;;;;;;bouton;;;;;aucune;;;
 lecon_04/effet_lux_dux;l04_cruce_effet;bulle;;Tu viens d'ajouter une carte dans la cour : ton Lux Dux t'a rapporté 5 âmes !;my_souls;;;;;;;bouton;;;;;aucune;;;

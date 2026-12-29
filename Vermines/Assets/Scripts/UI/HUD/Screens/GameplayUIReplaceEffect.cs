@@ -127,7 +127,10 @@ namespace Vermines.UI.Screen
         {
             Debug.Log($"[ReplaceEffect] Opening shop for {shopType}");
 
-            Controller.ShowWithParams<GameplayUIShop, ShopType>(shopType, this);
+            if (shopType == ShopType.Courtyard)
+                Controller.Show<GameplayUICourtyard>(this);
+            else
+                Controller.ShowWithParams<GameplayUIShop, ShopType>(shopType, this);
         }
 
         private void SetShopDone(ShopType shopType)

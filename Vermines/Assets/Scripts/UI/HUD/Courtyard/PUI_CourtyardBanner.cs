@@ -227,13 +227,31 @@ namespace Vermines.UI.Courtyard {
         /// Height the pennant drops from when a card arrives.
         /// </summary>
         [SerializeField]
-        private float _ArrivalDrop = 90f;
+        private float _ArrivalDrop = 140f;
 
         /// <summary>
-        /// Duration of the arrival.
+        /// Duration of the fall of the arrival.
         /// </summary>
         [SerializeField]
-        private float _ArrivalDuration = 0.45f;
+        private float _ArrivalDuration = 0.5f;
+
+        /// <summary>
+        /// Scale of the pennant when its fall starts (it grows to its size while falling).
+        /// </summary>
+        [SerializeField]
+        private float _ArrivalScale = 0.8f;
+
+        /// <summary>
+        /// Alpha of the light flash when the pennant lands.
+        /// </summary>
+        [SerializeField, Range(0f, 1f)]
+        private float _ArrivalFlash = 1f;
+
+        /// <summary>
+        /// Duration of the light flash and of the bounce played when the pennant lands.
+        /// </summary>
+        [SerializeField]
+        private float _ArrivalLandDuration = 0.6f;
 
         /// <summary>
         /// Raised when the slot is clicked.
@@ -286,6 +304,8 @@ namespace Vermines.UI.Courtyard {
 
         private Sequence _Arrival;
 
+        private Vector3 _CostScale = Vector3.one;
+
         private Tween _SwingTween;
 
         #endregion
@@ -294,6 +314,8 @@ namespace Vermines.UI.Courtyard {
 
         private void Awake()
         {
+            if (_CostRoot != null)
+                _CostScale = _CostRoot.transform.localScale;
             SaveRestPosition();
             SetGlow(0f, true);
         }
@@ -463,24 +485,57 @@ namespace Vermines.UI.Courtyard {
             }
         }
 
+        /// <summary>
+        /// Appearance of a new card: the pennant falls from above while it grows and fades in, swings, then lands
+        /// with a light flash and a small bounce, and its cost pops.
+        /// </summary>
         private void PlayArrival()
         {
             if (_Content == null)
                 return;
             KillTweens();
 
+            float landing = _ArrivalDuration * 0.85f;
+
             _Content.anchoredPosition = _RestPosition + Vector2.up * _ArrivalDrop;
-            _Content.localRotation    = Quaternion.Euler(0f, 0f, -_SwingAngle * 2f);
+            _Content.localRotation    = Quaternion.Euler(0f, 0f, -_SwingAngle * 3f);
+            _Content.localScale       = Vector3.one * _ArrivalScale;
 
             if (_ContentGroup != null)
                 _ContentGroup.alpha = 0f;
             _Arrival = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
 
             _Arrival.Join(_Content.DOAnchorPos(TargetPosition(), _ArrivalDuration).SetEase(Ease.OutBack));
-            _Arrival.Join(_Content.DOLocalRotate(Vector3.zero, _ArrivalDuration * 1.4f).SetEase(Ease.OutElastic));
+            _Arrival.Join(_Content.DOScale(1f, _ArrivalDuration).SetEase(Ease.OutQuad));
+            _Arrival.Join(_Content.DOLocalRotate(Vector3.zero, _ArrivalDuration * 1.6f).SetEase(Ease.OutElastic));
 
             if (_ContentGroup != null)
-                _Arrival.Join(_ContentGroup.DOFade(1f, _ArrivalDuration * 0.5f));
+                _Arrival.Join(_ContentGroup.DOFade(1f, _ArrivalDuration * 0.4f));
+            // Landing: flash of light and bounce.
+            if (_Glow != null) {
+                _Arrival.Insert(landing, _Glow.DOFade(_ArrivalFlash, _ArrivalLandDuration * 0.2f).SetEase(Ease.OutQuad));
+                _Arrival.Insert(landing + _ArrivalLandDuration * 0.2f, _Glow.DOFade(RestGlow(), _ArrivalLandDuration * 0.8f).SetEase(Ease.InQuad));
+            }
+            _Arrival.Insert(landing, _Content.DOPunchScale(Vector3.one * 0.08f, _ArrivalLandDuration * 0.6f, 6, 0.5f));
+
+            if (_CostRoot != null && _CostRoot.activeSelf) {
+                Transform cost = _CostRoot.transform;
+
+                cost.localScale = Vector3.zero;
+                _Arrival.Insert(landing, cost.DOScale(_CostScale, _ArrivalLandDuration * 0.5f).SetEase(Ease.OutBack));
+            }
+            _Arrival.OnKill(() => {
+                if (_CostRoot != null)
+                    _CostRoot.transform.localScale = _CostScale;
+            });
+        }
+
+        /// <summary>
+        /// Glow of the pennant out of the animations (selection, hover).
+        /// </summary>
+        private float RestGlow()
+        {
+            return IsSelected ? _SelectedGlow : (IsHovered ? _HoverGlow : 0f);
         }
 
         private void ApplyRest(bool instant)
@@ -489,7 +544,7 @@ namespace Vermines.UI.Courtyard {
                 return;
             bool    raised   = IsSelected || IsHovered;
             float   scale    = raised ? _HoverScale : 1f;
-            float   glow     = IsSelected ? _SelectedGlow : (IsHovered ? _HoverGlow : 0f);
+            float   glow     = RestGlow();
             Vector2 position = TargetPosition();
 
             if (_Arrival != null && _Arrival.IsActive() && _Arrival.IsPlaying())

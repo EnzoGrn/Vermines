@@ -3412,8 +3412,8 @@ MonoBehaviour:
   _HoverLift: 12
   _SwingAngle: 3
   _HoverDuration: 0.18
-  _ArrivalDrop: 90
-  _ArrivalDuration: 0.45
+  _ArrivalDrop: 140
+  _ArrivalDuration: 0.5
 --- !u!1 &424181560795579771
 GameObject:
   m_ObjectHideFlags: 0
@@ -3877,8 +3877,8 @@ MonoBehaviour:
   _HoverLift: 12
   _SwingAngle: 3
   _HoverDuration: 0.18
-  _ArrivalDrop: 90
-  _ArrivalDuration: 0.45
+  _ArrivalDrop: 140
+  _ArrivalDuration: 0.5
 --- !u!1 &461306293491764948
 GameObject:
   m_ObjectHideFlags: 0
@@ -5938,7 +5938,7 @@ MonoBehaviour:
   m_enableAutoSizing: 1
   m_fontSizeMin: 14
   m_fontSizeMax: 24
-  m_fontStyle: 16
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -7791,8 +7791,8 @@ MonoBehaviour:
   _HoverLift: 12
   _SwingAngle: 3
   _HoverDuration: 0.18
-  _ArrivalDrop: 90
-  _ArrivalDuration: 0.45
+  _ArrivalDrop: 140
+  _ArrivalDuration: 0.5
 --- !u!1 &783062530660687959
 GameObject:
   m_ObjectHideFlags: 0
@@ -11606,8 +11606,8 @@ MonoBehaviour:
   _HoverLift: 12
   _SwingAngle: 3
   _HoverDuration: 0.18
-  _ArrivalDrop: 90
-  _ArrivalDuration: 0.45
+  _ArrivalDrop: 140
+  _ArrivalDuration: 0.5
 --- !u!1 &1149547311086770194
 GameObject:
   m_ObjectHideFlags: 0

@@ -113,7 +113,12 @@ namespace Vermines.UI
             }
 
             _Controller.GetActiveScreen(out GameplayUIScreen last);
-            _Controller.ShowWithParams<GameplayUIShop, ShopType>(shopType, last);
+
+            // The courtyard has its own screen (two rows of pennants), the market uses the shop screen.
+            if (shopType == ShopType.Courtyard)
+                _Controller.Show<GameplayUICourtyard>(last);
+            else
+                _Controller.ShowWithParams<GameplayUIShop, ShopType>(shopType, last);
         }
 
         // Safety net: a phase change always ends a pending prompt, so the lock
