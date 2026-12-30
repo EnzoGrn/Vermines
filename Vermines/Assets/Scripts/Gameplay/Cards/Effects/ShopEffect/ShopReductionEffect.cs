@@ -75,6 +75,8 @@ namespace Vermines.Gameplay.Cards.Effect {
         {
             foreach (var shopTarget in _ShopTarget)
                 Context.GameplayMode.Shop.ApplyReduction(shopTarget, _Amount);
+            if (_ShopTarget.Contains(ShopType.Courtyard))
+                CourtyardDiscountTracker.Register(player, this, _Amount, false);
             base.Play(player);
         }
 
@@ -82,6 +84,7 @@ namespace Vermines.Gameplay.Cards.Effect {
         {
             foreach (var shopTarget in _ShopTarget)
                 Context.GameplayMode.Shop.RemoveReduction(shopTarget, _Amount);
+            CourtyardDiscountTracker.Unregister(player, this);
             base.Stop(player);
         }
 

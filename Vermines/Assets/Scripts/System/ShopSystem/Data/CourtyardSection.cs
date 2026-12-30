@@ -13,6 +13,7 @@ namespace Vermines.ShopSystem.Data {
     /// Two face-down piles (level I and level II) and one row of revealed cards per pile.
     /// A row holds at most <see cref="MaxSlotsPerRow"/> slots: a card added to a full row covers one of its cards.
     /// Each slot is a stack: the last card is the visible one, the covered ones come back when it is bought.
+    /// A slot emptied by a purchase stays in place (the other cards don't move): the next card added fills the first empty slot.
     /// The courtyard is never refilled automatically, only card effects add cards to it.
     /// </summary>
     [JsonObject(MemberSerialization.OptIn)]
@@ -88,8 +89,12 @@ namespace Vermines.ShopSystem.Data {
                 foreach (int level in Levels) {
                     List<List<ICard>> row = GetRow(level);
 
-                    for (int i = 0; i < row.Count; i++)
-                        cards[SlotKey(level, i)] = GetTop(row[i]);
+                    for (int i = 0; i < row.Count; i++) {
+                        ICard top = GetTop(row[i]);
+
+                        if (top != null)
+                            cards[SlotKey(level, i)] = top;
+                    }
                 }
 
                 return cards;
@@ -226,11 +231,11 @@ namespace Vermines.ShopSystem.Data {
         }
 
         /// <summary>
-        /// Number of slots of a row.
+        /// Number of slots of a row that hold a card (an emptied slot doesn't count).
         /// </summary>
         public int GetSlotCount(int level)
         {
-            return GetRow(level).Count;
+            return GetRow(level).Count(stack => stack != null && stack.Count > 0);
         }
 
         /// <summary>
@@ -268,7 +273,9 @@ namespace Vermines.ShopSystem.Data {
                 return false;
             if (!IsRowFull(level))
                 return true;
-            return coverSlot >= 0 && coverSlot < GetSlotCount(level);
+            List<List<ICard>> row = GetRow(level);
+
+            return coverSlot >= 0 && coverSlot < row.Count && GetTop(row[coverSlot]) != null;
         }
 
         /// <summary>
@@ -318,8 +325,12 @@ namespace Vermines.ShopSystem.Data {
         public IEnumerator<ICard> GetEnumerator()
         {
             foreach (int level in Levels) {
-                foreach (List<ICard> stack in GetRow(level))
-                    yield return GetTop(stack);
+                foreach (List<ICard> stack in GetRow(level)) {
+                    ICard top = GetTop(stack);
+
+                    if (top != null)
+                        yield return top;
+                }
             }
         }
 
@@ -363,7 +374,7 @@ namespace Vermines.ShopSystem.Data {
 
         /// <summary>
         /// Reveals the next card of a pile.
-        /// In a row with room, the card takes a new slot (coverSlot is ignored).
+        /// In a row with room, the card takes the first empty slot, or a new slot at the end (coverSlot is ignored).
         /// In a full row, it covers the card of coverSlot: nothing happens when coverSlot is not a slot of the row.
         /// </summary>
         /// <returns>The revealed card, or null when nothing was added.</returns>
@@ -377,8 +388,15 @@ namespace Vermines.ShopSystem.Data {
 
             if (card == null)
                 return null;
-            if (full)
+            if (full) {
                 row[coverSlot].Add(card);
+
+                return card;
+            }
+            int empty = row.FindIndex(stack => stack == null || stack.Count == 0);
+
+            if (empty >= 0)
+                row[empty] = new List<ICard> { card };
             else
                 row.Add(new List<ICard> { card });
             return card;
@@ -432,7 +450,8 @@ namespace Vermines.ShopSystem.Data {
         }
 
         /// <summary>
-        /// Takes a visible card: the card it covered becomes visible, an empty slot is removed (the next ones move left).
+        /// Takes a visible card: the card it covered becomes visible. An emptied slot stays in place, so the other cards don't move
+        /// (empty slots at the end of the row are removed, they change nothing).
         /// </summary>
         public override ICard BuyCard(int cardId)
         {
@@ -447,8 +466,8 @@ namespace Vermines.ShopSystem.Data {
 
                 stack.RemoveAt(stack.Count - 1);
 
-                if (stack.Count == 0)
-                    row.RemoveAt(slot);
+                while (row.Count > 0 && (row[^1] == null || row[^1].Count == 0))
+                    row.RemoveAt(row.Count - 1);
                 return card;
             }
 
