@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 using Fusion;
 
@@ -90,8 +91,7 @@ namespace Vermines.Gameplay.Cards.Effect {
             if (owner == null)
                 return;
             if (courtyard == null || !courtyard.CanAddAnyCard()) {
-                // Both piles are empty: no card to add, the rest of the effect still happens.
-                owner.NetworkEventCardEffect(Card == null ? -1 : Card.ID, NoCardData);
+                Context.Runner.StartCoroutine(SendWithoutCard(owner));
 
                 return;
             }
@@ -121,6 +121,17 @@ namespace Vermines.Gameplay.Cards.Effect {
             Context.GameplayMode.OnNetworkEventCardEffect(player, Card == null ? -1 : Card.ID, data);
         }
 
+        /// <summary>
+        /// Sends the network event of the sub effect when no card could be added.
+        /// </summary>
+        private IEnumerator SendWithoutCard(PlayerController owner)
+        {
+            yield return null;
+
+            if (owner != null)
+                owner.NetworkEventCardEffect(Card == null ? -1 : Card.ID, NoCardData);
+        }
+
         private void OnTargetChosen(int level, int coverSlot)
         {
             GameEvents.OnTurnTimerExpired.RemoveListener(CancelChoice);
@@ -147,6 +158,8 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         public override void NetworkEventFunction(PlayerRef playerRef, string data)
         {
+            Debug.Log($"[AddCardInCourtyardEffect] {Card?.Data?.Name} of player {playerRef} ({data}): play the sub effect.");
+
             base.Play(playerRef);
         }
 

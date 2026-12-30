@@ -179,8 +179,12 @@ namespace Vermines.Gameplay.Phases
                 PUI_GameIntro.MarkFinished();
             }
 
-            if (gameplayUIController != null)
-                gameplayUIController.Show<GameplayUITurn>();
+            if (gameplayUIController != null) {
+                // The shops (courtyard entrance, courtyard, market) come back when the banner closes.
+                GameplayUIScreen previous = gameplayUIController.GetActiveScreen(out GameplayUIScreen active) && GameplayUIController.ComesBackAfterTurnBanner(active) ? active : null;
+
+                gameplayUIController.Show<GameplayUITurn>(previous);
+            }
 
             yield return new WaitForSeconds(3f);
 

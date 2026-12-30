@@ -9,6 +9,8 @@ namespace Vermines.Tutorial.Integration {
 
     using Vermines.ShopSystem.Enumerations;
     using Vermines.CardSystem.Elements;
+    using Vermines.ShopSystem.Data;
+    using Vermines.UI.Courtyard;
     using Vermines.UI.Plugin;
     using Vermines.UI.Screen;
     using Vermines.UI.Popup;
@@ -30,7 +32,10 @@ namespace Vermines.Tutorial.Integration {
     ///   gain_summary, gain_summary_close, table_screen, table_close (the city button when the table has no close button), discard_slot
     ///   court_pile:1, court_pile:2 (pile buttons of the courtyard choice), court_cover:0..3 (card to cover when the row is full),
     ///   court_choice_back
-    ///   (back_button is also the close button of the shops)
+    ///   court_buy, court_cancel (buttons of the courtyard screen), court_row:1, court_row:2 (its row tabs)
+    ///   court_board (the signboard of the 3D courtyard, clicked on the entrance screen to open the courtyard screen)
+    ///   (back_button is also the close button of the shops, and the city button while the courtyard screen is open)
+    ///   court:&lt;card&gt; is the pennant of the card, or the tab of its row while the other row is shown
     ///   go:&lt;GameObject name&gt; (any object of the scene, found by name by the package when the step starts)
     /// Card IDs are the card names in lowercase with '_' (see TutorialCardIds).
     /// 
@@ -84,6 +89,8 @@ namespace Vermines.Tutorial.Integration {
             ScanScreens();
             ScanEffectChoices();
             ScanCourtyardChoice();
+            ScanCourtyardEntrance();
+            ScanCourtyard();
 
             _Scanner = null;
         }
@@ -338,6 +345,111 @@ namespace Vermines.Tutorial.Integration {
                     if (slot != null && slot.gameObject.activeInHierarchy)
                         Tag(slot.gameObject, "court_cover:" + i);
                 }
+            }
+        }
+
+        /// <summary>
+        /// The entrance of the courtyard: the click area over the signboard (court_board), and the city button.
+        /// </summary>
+        private static void ScanCourtyardEntrance()
+        {
+            foreach (GameplayUICourtyardEntrance screen in Object.FindObjectsByType<GameplayUICourtyardEntrance>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) {
+                PUI_CourtyardBoardHitArea area = screen.Entrance != null ? screen.Entrance.HitArea : null;
+
+                TagButton(FindNavButton("city"), "back_button");
+
+                if (area != null && area.gameObject.activeInHierarchy)
+                    Tag(area.gameObject, "court_board");
+            }
+        }
+
+        /// <summary>
+        /// The courtyard screen: its pennants (court:&lt;card&gt;), its buttons and its row tabs.
+        /// A card of the row that is not shown is targeted on the tab of its row, so the player opens the row first.
+        /// </summary>
+        private static void ScanCourtyard()
+        {
+            foreach (GameplayUICourtyard screen in Object.FindObjectsByType<GameplayUICourtyard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) {
+                PUI_Courtyard view = screen.Courtyard;
+
+                if (view == null)
+                    continue;
+                TagButton(FindNavButton("city"), "back_button");
+
+                if (view.Banners != null) {
+                    foreach (PUI_CourtyardBanner banner in view.Banners) {
+                        if (banner != null && banner.Card != null && banner.gameObject.activeInHierarchy)
+                            Tag(banner.gameObject, "court:" + TutorialCardIds.Key(banner.Card));
+                    }
+                }
+                if (view.Detail != null) {
+                    if (IsActive(view.Detail.BuyButton))
+                        TagButton(view.Detail.BuyButton, "court_buy");
+                    if (IsActive(view.Detail.CancelButton))
+                        TagButton(view.Detail.CancelButton, "court_cancel");
+                }
+                foreach (int level in CourtyardSection.Levels) {
+                    Button tab = view.GetTabButton(level);
+
+                    if (tab == null)
+                        continue;
+                    Tag(tab.gameObject, "court_row:" + level);
+
+                    TagClosedRowCards(tab, level == view.OpenLevel ? null : CourtCards(level));
+                }
+            }
+        }
+
+        private static List<ICard> CourtCards(int level)
+        {
+            var shop = PlayerController.Local != null ? PlayerController.Local.Context?.GameplayMode?.Shop : null;
+
+            if (shop?.Sections == null || !shop.Sections.TryGetValue(ShopType.Courtyard, out var section) || section is not CourtyardSection court)
+                return null;
+            return court.GetVisibleCards(level);
+        }
+
+        /// <summary>
+        /// One helper per card on the tab (a target has one ID): "court:&lt;card&gt;" for each card of the closed row.
+        /// The helpers of the cards that are not there any more are hidden.
+        /// </summary>
+        private static void TagClosedRowCards(Button tab, List<ICard> cards)
+        {
+            const string prefix = "TutorialCard_";
+
+            HashSet<string> keys = new();
+
+            if (cards != null) {
+                foreach (ICard card in cards) {
+                    if (card != null)
+                        keys.Add(TutorialCardIds.Key(card));
+                }
+            }
+            foreach (Transform child in tab.transform) {
+                if (child.name.StartsWith(prefix) && !keys.Contains(child.name.Substring(prefix.Length)))
+                    child.gameObject.SetActive(false);
+            }
+            foreach (string key in keys) {
+                Transform existing = tab.transform.Find(prefix + key);
+                GameObject helper;
+
+                if (existing != null) {
+                    helper = existing.gameObject;
+                } else {
+                    helper = new GameObject(prefix + key, typeof(RectTransform), typeof(LayoutElement));
+                    helper.GetComponent<LayoutElement>().ignoreLayout = true;
+
+                    RectTransform rect = helper.GetComponent<RectTransform>();
+
+                    rect.SetParent(tab.transform, false);
+                    rect.anchorMin = Vector2.zero;
+                    rect.anchorMax = Vector2.one;
+                    rect.offsetMin = Vector2.zero;
+                    rect.offsetMax = Vector2.zero;
+                }
+                helper.SetActive(true);
+
+                Tag(helper, "court:" + key);
             }
         }
 

@@ -311,9 +311,11 @@ namespace Vermines.Player {
                 return;
             card.HasBeenActivatedThisTurn = true;
 
-            foreach (AEffect effect in card.Data.Effects) {
-                if ((effect.Type & EffectType.Activate) != 0)
-                    effect.Play(Object.InputAuthority);
+            using (EffectPlaySource.Push(card)) {
+                foreach (AEffect effect in card.Data.Effects) {
+                    if ((effect.Type & EffectType.Activate) != 0)
+                        effect.Play(Object.InputAuthority);
+                }
             }
         }
 

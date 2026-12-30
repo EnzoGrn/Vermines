@@ -367,14 +367,26 @@ namespace Vermines.UI
         {
             GameplayUIController gameplayUIController = GameObject.FindAnyObjectByType<GameplayUIController>(FindObjectsInactive.Include);
 
-            if (gameplayUIController != null)
-                gameplayUIController.Show<GameplayUITurn>();
+            if (gameplayUIController != null) {
+                // The shops come back after the banner (the player stays at the courtyard or the market).
+                GameplayUIScreen previous = gameplayUIController.GetActiveScreen(out GameplayUIScreen active) && ComesBackAfterTurnBanner(active) ? active : null;
+
+                gameplayUIController.Show<GameplayUITurn>(previous);
+            }
 
             yield return new WaitForSeconds(3f);
 
             if (gameplayUIController != null && gameplayUIController.GetActiveScreen(out GameplayUIScreen activescreen) &&
                 activescreen is GameplayUITurn)
                 gameplayUIController.Hide();
+        }
+
+        /// <summary>
+        /// Whether a screen hidden by the turn banner is shown again when the banner closes.
+        /// </summary>
+        public static bool ComesBackAfterTurnBanner(GameplayUIScreen screen)
+        {
+            return screen is GameplayUICourtyardEntrance || screen is GameplayUICourtyard || screen is GameplayUIShop;
         }
 
         #endregion

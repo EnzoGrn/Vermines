@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Courtyard Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Courtyard
+  m_TableCollectionNameGuidString: 6675d919b5b6c1a153c5c481c554cdff
+  m_Entries:
+  - m_Id: 4200000001
+    m_Key: courtyard.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000002
+    m_Key: courtyard.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000003
+    m_Key: courtyard.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000004
+    m_Key: courtyard.not_your_turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000005
+    m_Key: courtyard.not_enough_eloquence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000006
+    m_Key: courtyard.entrance.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000007
+    m_Key: courtyard.entrance.reduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000008
+    m_Key: courtyard.entrance.free
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4200000000000000001
+  references:
+    version: 2
+    RefIds:
+    - rid: 4200000000000000001
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1798498800000
