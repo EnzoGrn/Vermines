@@ -4,6 +4,7 @@ using UnityEngine;
 namespace Vermines.UI.Screen {
 
     using Vermines.ShopSystem.Enumerations;
+    using Vermines.GameDesign.Courtyard;
     using Vermines.CardSystem.Elements;
     using Vermines.ShopSystem.Data;
     using Vermines.UI.Courtyard;
@@ -68,6 +69,12 @@ namespace Vermines.UI.Screen {
         {
             base.Show();
 
+            // At the courtyard without the signboard framed (given back after a banner, opened by an effect): frame it.
+            CourtyardSignboard board = CourtyardSignboard.Current;
+
+            if (board != null && !board.IsFocused && board.IsCameraAtCourtyard())
+                board.Focus();
+
             if (_Courtyard != null) {
                 _Courtyard.CancelChoice();
                 _Courtyard.ResetAnimations();
@@ -129,7 +136,10 @@ namespace Vermines.UI.Screen {
             _Courtyard.Refresh(section, GetEloquence(), CanBuy());
         }
 
-        private static CourtyardSection GetSection()
+        /// <summary>
+        /// The courtyard of the game, null outside a game.
+        /// </summary>
+        public static CourtyardSection GetSection()
         {
             var shop = PlayerController.Local != null ? PlayerController.Local.Context?.GameplayMode?.Shop : null;
 
@@ -138,12 +148,18 @@ namespace Vermines.UI.Screen {
             return section as CourtyardSection;
         }
 
-        private static int GetEloquence()
+        /// <summary>
+        /// Eloquence of the local player, -1 outside a game.
+        /// </summary>
+        public static int GetEloquence()
         {
             return PlayerController.Local != null ? PlayerController.Local.Statistics.Eloquence : -1;
         }
 
-        private static bool CanBuy()
+        /// <summary>
+        /// True during the turn of the local player.
+        /// </summary>
+        public static bool CanBuy()
         {
             var gameplay = PlayerController.Local != null ? PlayerController.Local.Context?.GameplayMode : null;
 
@@ -153,7 +169,7 @@ namespace Vermines.UI.Screen {
         /// <summary>
         /// Everything the view shows: cards of each slot, their cost, the eloquence of the player and their turn.
         /// </summary>
-        private static int ComputeSignature()
+        public static int ComputeSignature()
         {
             unchecked {
                 int hash = 17;
@@ -209,7 +225,12 @@ namespace Vermines.UI.Screen {
 
         private void OnCloseRequested()
         {
-            if (Controller != null)
+            if (Controller == null)
+                return;
+            // Opened from the signboard: back to the entrance, the camera leaves the signboard.
+            if (CourtyardSignboard.Current != null && CourtyardSignboard.Current.IsFocused)
+                Controller.Show<GameplayUICourtyardEntrance>(this);
+            else
                 Controller.Hide();
         }
 

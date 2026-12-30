@@ -35,6 +35,18 @@ MonoBehaviour:
     m_Key: courtyard.not_enough_eloquence
     m_Metadata:
       m_Items: []
+  - m_Id: 4200000006
+    m_Key: courtyard.entrance.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000007
+    m_Key: courtyard.entrance.reduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000008
+    m_Key: courtyard.entrance.free
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

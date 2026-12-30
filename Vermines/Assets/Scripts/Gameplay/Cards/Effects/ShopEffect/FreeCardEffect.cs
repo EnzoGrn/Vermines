@@ -63,6 +63,11 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         private int _CurrentBuy = 0;
 
+        /// <summary>
+        /// The player who received the free courtyard card (the timer can end it without a player).
+        /// </summary>
+        private PlayerRef _FreePlayer;
+
         #endregion
 
         #region UI Elements
@@ -78,6 +83,12 @@ namespace Vermines.Gameplay.Cards.Effect {
         {
             Context.GameplayMode.Shop.Sections[_ShopTarget].SetFree(true);
             GameEvents.OnTurnTimerExpired.AddListener(CancelPrompt);
+
+            if (_ShopTarget == ShopType.Courtyard) {
+                _FreePlayer = player;
+
+                CourtyardDiscountTracker.Register(player, this, 0, true);
+            }
 
             if (player == PlayerController.Local.Object.InputAuthority) {
                 GameEvents.OnShopOpenRequested.Invoke(_ShopTarget);
@@ -126,6 +137,8 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void Cleanup()
         {
             _CurrentBuy = 0;
+
+            CourtyardDiscountTracker.Unregister(_FreePlayer, this);
 
             Context.GameplayMode.Shop.Sections[_ShopTarget].SetFree(false);
             GameEvents.OnCardPurchaseRequested.RemoveListener(OnCardPurchaseRequested);

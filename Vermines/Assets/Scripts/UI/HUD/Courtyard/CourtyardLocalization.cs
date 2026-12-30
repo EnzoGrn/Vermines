@@ -48,6 +48,21 @@ namespace Vermines.UI.Courtyard {
         /// </summary>
         public const string NotEnoughEloquenceKey = "courtyard.not_enough_eloquence";
 
+        /// <summary>
+        /// Speech bubble of the bard at the entrance of the courtyard.
+        /// </summary>
+        public const string EntranceHintKey = "courtyard.entrance.hint";
+
+        /// <summary>
+        /// Speech bubble of the partisan whose effect lowers the courtyard prices, {0} = eloquence saved.
+        /// </summary>
+        public const string EntranceReductionKey = "courtyard.entrance.reduction";
+
+        /// <summary>
+        /// Speech bubble of the partisan whose effect offers a card of the courtyard.
+        /// </summary>
+        public const string EntranceFreeKey = "courtyard.entrance.free";
+
         #endregion
 
         #region Events

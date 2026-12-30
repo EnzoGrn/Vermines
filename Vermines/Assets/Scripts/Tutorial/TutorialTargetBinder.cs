@@ -33,6 +33,7 @@ namespace Vermines.Tutorial.Integration {
     ///   court_pile:1, court_pile:2 (pile buttons of the courtyard choice), court_cover:0..3 (card to cover when the row is full),
     ///   court_choice_back
     ///   court_buy, court_cancel (buttons of the courtyard screen), court_row:1, court_row:2 (its row tabs)
+    ///   court_board (the signboard of the 3D courtyard, clicked on the entrance screen to open the courtyard screen)
     ///   (back_button is also the close button of the shops, and the city button while the courtyard screen is open)
     ///   court:&lt;card&gt; is the pennant of the card, or the tab of its row while the other row is shown
     ///   go:&lt;GameObject name&gt; (any object of the scene, found by name by the package when the step starts)
@@ -88,6 +89,7 @@ namespace Vermines.Tutorial.Integration {
             ScanScreens();
             ScanEffectChoices();
             ScanCourtyardChoice();
+            ScanCourtyardEntrance();
             ScanCourtyard();
 
             _Scanner = null;
@@ -343,6 +345,21 @@ namespace Vermines.Tutorial.Integration {
                     if (slot != null && slot.gameObject.activeInHierarchy)
                         Tag(slot.gameObject, "court_cover:" + i);
                 }
+            }
+        }
+
+        /// <summary>
+        /// The entrance of the courtyard: the click area over the signboard (court_board), and the city button.
+        /// </summary>
+        private static void ScanCourtyardEntrance()
+        {
+            foreach (GameplayUICourtyardEntrance screen in Object.FindObjectsByType<GameplayUICourtyardEntrance>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) {
+                PUI_CourtyardBoardHitArea area = screen.Entrance != null ? screen.Entrance.HitArea : null;
+
+                TagButton(FindNavButton("city"), "back_button");
+
+                if (area != null && area.gameObject.activeInHierarchy)
+                    Tag(area.gameObject, "court_board");
             }
         }
 

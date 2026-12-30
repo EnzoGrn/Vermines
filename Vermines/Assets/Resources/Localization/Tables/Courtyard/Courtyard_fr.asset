@@ -38,6 +38,18 @@ MonoBehaviour:
     m_Localized: "Il te manque {0} d'\xE9loquence."
     m_Metadata:
       m_Items: []
+  - m_Id: 4200000006
+    m_Localized: "Cliquez sur le panneau pour afficher les Partisans \xE0 convertir !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000007
+    m_Localized: "Gr\xE2ce \xE0 moi, les Partisans vous co\xFBtent {0} d'\xE9loquence de moins ! Cliquez sur le panneau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000008
+    m_Localized: "Gr\xE2ce \xE0 moi, un Partisan vous est offert ! Cliquez sur le panneau pour le choisir."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

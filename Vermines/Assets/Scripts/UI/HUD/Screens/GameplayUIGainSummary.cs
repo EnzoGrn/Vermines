@@ -216,6 +216,10 @@ namespace Vermines.UI.Screen
             }
 
             Controller.GetActiveScreen(out GameplayUIScreen lastScreen);
+
+            // Over the turn banner: come back to the screen the banner hid (courtyard, market...), not to the banner.
+            if (lastScreen is GameplayUITurn && !Controller.GetLastScreen(out lastScreen))
+                lastScreen = null;
             Controller.ShowWithParams<GameplayUIGainSummary, GainSummaryData>(summary, lastScreen);
         }
 

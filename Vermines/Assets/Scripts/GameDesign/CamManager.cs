@@ -6,6 +6,7 @@ using UnityEngine.Events;
 using Vermines.UI;
 using Vermines.ShopSystem.Enumerations;
 using Vermines.UI.Screen;
+using Vermines.GameDesign.Courtyard;
 
 public class CamManager : MonoBehaviour {
 
@@ -36,6 +37,15 @@ public class CamManager : MonoBehaviour {
     private int _GoOnSpecialLocation = 0;
 
     private RoutineManager _routineManager;
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// True when the camera rests at the courtyard (arrived, no travelling in progress).
+    /// </summary>
+    public bool IsAtCourtyard => !_IsAnimated && (_SplineID == (int)CamSplineType.MainViewToCourtyard || _SplineID == (int)CamSplineType.MarketToCourtyard);
 
     #endregion
 
@@ -113,6 +123,9 @@ public class CamManager : MonoBehaviour {
         }
 
         _IsAnimated = true;
+
+        // Leaving the courtyard signboard: give the view back to the travelling camera
+        CourtyardSignboard.ReleaseCurrent();
 
         // Close the UI
         GameplayUIController gameplayUIController = GameObject.FindAnyObjectByType<GameplayUIController>();
@@ -221,10 +234,10 @@ public class CamManager : MonoBehaviour {
                 Debug.Log("[CamManager]: Resume Npc Routine now");
                 break;
             case CamSplineType.MainViewToCourtyard:
-                gameplayUIController.Show<GameplayUICourtyard>(lastScreen);
+                gameplayUIController.Show<GameplayUICourtyardEntrance>(lastScreen);
                 break;
             case CamSplineType.MarketToCourtyard:
-                gameplayUIController.Show<GameplayUICourtyard>(lastScreen);
+                gameplayUIController.Show<GameplayUICourtyardEntrance>(lastScreen);
                 break;
             case CamSplineType.MainViewToMarket:
                 gameplayUIController.ShowWithParams<GameplayUIShop, ShopType>(ShopType.Market, lastScreen);
@@ -273,11 +286,11 @@ public class CamManager : MonoBehaviour {
                 Debug.Log("[CamManager]: Resume Npc Routine now");
                 break;
             case CamSplineType.MainViewToCourtyard:
-                gameplayUIController.Show<GameplayUICourtyard>(lastScreen);
+                gameplayUIController.Show<GameplayUICourtyardEntrance>(lastScreen);
                 _routineManager.InterruptNpcRoutine();
                 break;
             case CamSplineType.MarketToCourtyard:
-                gameplayUIController.Show<GameplayUICourtyard>(lastScreen);
+                gameplayUIController.Show<GameplayUICourtyardEntrance>(lastScreen);
                 _routineManager.InterruptNpcRoutine();
                 break;
             case CamSplineType.MainViewToMarket:

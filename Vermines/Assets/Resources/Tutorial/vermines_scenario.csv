@@ -3,7 +3,8 @@ lecon_01;l01_lore_1;narrateur;Bienvenue dans Vermines;[LORE À ÉCRIRE] Dans les
 lecon_01;l01_lore_2;narrateur;;[LORE À ÉCRIRE] Tu diriges l'un de ces cultes. Pour réveiller ton dieu, il te faudra des fidèles... et des âmes.;;;;;;;;bouton;;;;;aucune;;;Texte de lore provisoire : à remplacer
 lecon_01;l01_eloquence;bulle;L'éloquence;Voici ton éloquence : c'est la monnaie du jeu, elle sert à acheter des cartes.\nTu en gagnes 2 au début de chaque tour, et certaines cartes en rapportent grâce à leur pouvoir.;my_eloquence;;;;;;;bouton;;;;;aucune;;;
 lecon_01;l01_recap;bulle;;Au début de ton tour, ce récapitulatif te montre ce que tu as gagné. Ferme-le pour commencer à jouer.;gain_summary_close;;;;tapoter;;;evenement;phase_changed;Action;1;;phase_suivante;;;Le récapitulatif apparaît après la bannière de tour
-lecon_01;l01_cour;bulle;La cour;Va dans la cour.;court_button;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;shop_opened / shop_closed : courtyard ou market
+lecon_01;l01_cour;bulle;La cour;Va dans la cour.;court_button;;;non;tapoter;;;evenement;camera_location;courtyard;1;;autre;;;camera_location : la caméra arrive dans la cour (le barde et le panneau apparaissent)
+lecon_01;l01_panneau;bulle;;Le barde t'accueille dans la cour. Clique sur le panneau pour voir les partisans à recruter.;court_board;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;court_board = zone cliquable du panneau 3D ; shop_opened / shop_closed : courtyard ou market
 lecon_01;l01_pretre;bulle;;Achète ce prêtre : clique dessus.;court:antistes;;;non;tapoter;;;evenement;card_clicked;antistes;1;;autre;;;
 lecon_01;l01_achat;bulle;;Clique sur Acheter pour confirmer : il coûte 5 d'éloquence.;court_buy;;;;tapoter;;;evenement;card_bought;antistes;1;;acheter:antistes;;;
 lecon_01;l01_achat_defausse;narrateur;;Les cartes achetées vont dans ta défausse, pas dans ta main.;;;;;;;;bouton;;;;;aucune;;;
@@ -43,7 +44,8 @@ lecon_03;l03_recycler;bulle;Le recyclage;Clique sur Recycler.;recycle_button;;;;
 lecon_03;l03_choisir_idole;bulle;;Choisis ton idole.;hand:idolum_maledictum;;;;tapoter;;;clic_cible;;;;;aucune;;;
 lecon_03;l03_valider;bulle;;Valide.;recycle_validate;;;;tapoter;;;evenement;card_recycled;idolum_maledictum;1;;recycler:idolum_maledictum;;;
 lecon_03;l03_recycle;bulle;;En faisant ça, l'idole est retournée au marché et tu as gagné 6 d'éloquence.;my_eloquence;;;;;;;bouton;;;;;aucune;;;
-lecon_03;l03_cour;bulle;La cour;Va maintenant dans la cour.;court_button;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
+lecon_03;l03_cour;bulle;La cour;Va maintenant dans la cour.;court_button;;;non;tapoter;;;evenement;camera_location;courtyard;1;;autre;;;
+lecon_03;l03_panneau;bulle;;Clique sur le panneau pour voir les partisans à recruter.;court_board;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
 lecon_03;l03_partisans;narrateur;;Cette boutique propose surtout des partisans : des cartes à sacrifier pour gagner des âmes.\nElle est séparée en deux niveaux. Les cartes de niveau 2 sont plus puissantes que celles de niveau 1, mais aussi plus chères.;;;non;;;;;bouton;;;;;aucune;;;
 lecon_03;l03_remplir;narrateur;;Tu as remarqué ? La cour ne contient qu'une seule carte. Contrairement au marché, une carte achetée dans la cour n'est pas remplacée : c'est aux joueurs de la remplir à nouveau !\nComment ? Certaines cartes de ta main le permettent.;;;non;;;;;bouton;;;;;aucune;;;
 lecon_03;l03_retour_2;bulle;;Reviens à ton plateau.;back_button;;;non;tapoter;;;evenement;shop_closed;courtyard;1;;autre;;;
@@ -52,7 +54,8 @@ lecon_03;l03_table;bulle;;Ouvre ta table.;table_button;;;;tapoter;;;clic_cible;;
 lecon_03;l03_defausser;bulle;;Défausse l'Epistula Regia ou l'Armiger : fais glisser l'une des deux sur ta défausse.;hand:epistula_regia|hand:armiger|discard_slot;;;non;glisser;discard_slot;;evenement;card_discarded;;1;;defausser:epistula_regia|defausser:armiger;;;Argument vide : l'une ou l'autre des deux cartes
 lecon_03;l03_choisir_pile;bulle;;Le pouvoir de la carte s'active : choisis la pile de la cour d'où viendra la nouvelle carte, la pile I ou la pile II.;court_pile:1|court_pile:2;;;;tapoter;;;evenement;court_card_added;;1;;autre;;;La cour n'a qu'une carte : la rangée n'est pas pleine, pas de carte à recouvrir
 lecon_03;l03_fermer_table;bulle;;Ferme ta table.;table_close;;;;tapoter;;;clic_cible;;;;;aucune;;;
-lecon_03;l03_cour_2;bulle;;Retourne dans la cour.;court_button;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
+lecon_03;l03_cour_2;bulle;;Retourne dans la cour.;court_button;;;non;tapoter;;;evenement;camera_location;courtyard;1;;autre;;;
+lecon_03;l03_panneau_2;bulle;;Clique sur le panneau pour voir les partisans à recruter.;court_board;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
 lecon_03;l03_nouvelle_carte;narrateur;;Le pouvoir de la carte que tu viens de défausser t'a fait choisir une pioche de la cour (I ou II) : sa première carte a été révélée et elle est disponible à l'achat.\nChaque rangée contient au plus 4 cartes : si elle est pleine, la nouvelle carte en recouvre une de ton choix, qui reviendra quand la carte du dessus sera achetée.;;;non;;;;;bouton;;;;;aucune;;;La cour de départ ne contient qu'une carte (courtOverride = latro)
 lecon_03;l03_bravo;fenetre;Bravo !;Tu sais utiliser le marché, recycler un objet et remplir la cour.;;;;;;;;bouton;;;;;aucune;;;
 lecon_04;l04_intro;fenetre;Premiers pas;Tu connais maintenant les bases. Place à une vraie partie !\nCette fois, pas de consignes à suivre : tu commences comme tous les cultistes, avec le paquet de départ, et tu joues comme tu veux.;;;;;;;;bouton;;;;;aucune;;;
@@ -75,14 +78,16 @@ lecon_04/mauvaise_phase;l04_mauvaise_phase;narrateur;Pas encore;Pas encore : tu 
 lecon_04/conseil_latro;l04_conseil_latro;bulle;Conseil;Le Latro coûte 4 d'éloquence. Quand tu le défausses, il te rapporte 2 d'éloquence et 2 âmes.\nAvec un deck qui fait beaucoup piocher, tu le reverras souvent : il peut te rapporter énormément de ressources !;court:latro;;;;;;;bouton;;;;;aucune;;;Le Latro et l'Armiger sont en haut de la pile de niveau 1 (courtPileI) : ils sont dans la cour dès le début
 lecon_04/conseil_armiger;l04_conseil_armiger;bulle;Conseil;L'Armiger coûte 4 d'éloquence. Quand tu le défausses, il te rapporte 2 d'éloquence et remet une carte dans la cour.\nTrès pratique pour renouveler la boutique : c'est toujours utile d'en avoir un dans son jeu !;court:armiger;;;;;;;bouton;;;;;aucune;;;
 lecon_04/offre_nuntius_regius;l04_nuntius_arrive;narrateur;Une carte puissante !;Un Nuntius Regius vient d'arriver dans la cour, et tu as assez d'éloquence pour te l'offrir !\nAu début de chacun de tes tours, il te rapportera 3 âmes et une carte. Parfait pour atteindre ton objectif.;;;;;;;;bouton;;;;;aucune;;;Proposé au début de ta phase d'action quand tu as 7 d'éloquence ou plus
-lecon_04/offre_nuntius_regius;l04_nuntius_cour;bulle;;Va dans la cour.;court_button;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
+lecon_04/offre_nuntius_regius;l04_nuntius_cour;bulle;;Va dans la cour.;court_button;;;non;tapoter;;;evenement;camera_location;courtyard;1;;autre;;;
+lecon_04/offre_nuntius_regius;l04_nuntius_panneau;bulle;;Clique sur le panneau pour voir les partisans à recruter.;court_board;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
 lecon_04/offre_nuntius_regius;l04_nuntius_clic;bulle;;Achète le Nuntius Regius : clique dessus.;court:nuntius_regius;;;non;tapoter;;;evenement;card_clicked;nuntius_regius;1;;autre;;;
 lecon_04/offre_nuntius_regius;l04_nuntius_achat;bulle;;Clique sur Acheter pour confirmer l'achat.;court_buy;;;;tapoter;;;evenement;card_bought;nuntius_regius;1;;acheter:nuntius_regius;;;
 lecon_04/offre_nuntius_regius;l04_nuntius_ensuite;narrateur;;Il est dans ta défausse. Quand tu le piocheras, pose-le sur ta table pour profiter de son pouvoir.;;;non;;;;;bouton;;;;;aucune;;;
 lecon_04/pose_nuntius_regius;l04_nuntius_pose;bulle;;Ton Nuntius Regius est en place. Au début de chacun de tes tours, son pouvoir se déclenchera tout seul : 3 âmes et une carte.;table:nuntius_regius;;;;;;;bouton;;;;;aucune;;;
 lecon_04/effet_nuntius_regius;l04_nuntius_effet;bulle;;Regarde ton score : ton Nuntius Regius vient de te rapporter 3 âmes, et une carte de plus dans ta main !;my_souls;;;;;;;bouton;;;;;aucune;;;Premier tour où il est sur ta table
 lecon_04/offre_lux_dux;l04_cruce_arrive;narrateur;Une carte puissante !;Un Lux Dux vient d'arriver dans la cour, et tu as de quoi te l'offrir !\nTant qu'il est sur ta table, chaque carte que tu ajoutes dans la cour te rapporte 5 âmes.;;;;;;;;bouton;;;;;aucune;;;Proposé au moins 2 tours après le Nuntius Regius, quand tu as 14 d'éloquence ou plus
-lecon_04/offre_lux_dux;l04_cruce_cour;bulle;;Va dans la cour.;court_button;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
+lecon_04/offre_lux_dux;l04_cruce_cour;bulle;;Va dans la cour.;court_button;;;non;tapoter;;;evenement;camera_location;courtyard;1;;autre;;;
+lecon_04/offre_lux_dux;l04_cruce_panneau;bulle;;Clique sur le panneau pour voir les partisans à recruter.;court_board;;;non;tapoter;;;evenement;shop_opened;courtyard;1;;autre;;;
 lecon_04/offre_lux_dux;l04_cruce_clic;bulle;;Achète le Lux Dux : clique dessus.;court:lux_dux;;;non;tapoter;;;evenement;card_clicked;lux_dux;1;;autre;;;
 lecon_04/offre_lux_dux;l04_cruce_achat;bulle;;Clique sur Acheter pour confirmer l'achat.;court_buy;;;;tapoter;;;evenement;card_bought;lux_dux;1;;acheter:lux_dux;;;
 lecon_04/offre_lux_dux;l04_cruce_ensuite;narrateur;;Il est dans ta défausse. Quand tu le piocheras, pose-le sur ta table, puis ajoute des cartes dans la cour.;;;non;;;;;bouton;;;;;aucune;;;

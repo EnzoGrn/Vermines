@@ -156,8 +156,12 @@ namespace Vermines.Gameplay.Cards.Effect {
 
             RoundEventDispatcher.RegisterEvent(playerRef, Stop);
 
-            foreach (AEffect effect in EffectCandidates.ReplayableEffects(card))
-                effect.Play(playerRef);
+            // The replayed effects are this card's: a replayed courtyard discount comes from Proles Caduca.
+            using (CourtyardDiscountTracker.PlayFor(Card)) {
+                foreach (AEffect effect in EffectCandidates.ReplayableEffects(card))
+                    effect.Play(playerRef);
+            }
+
             AddChronicle(player, card);
         }
 

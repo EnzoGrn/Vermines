@@ -38,6 +38,18 @@ MonoBehaviour:
     m_Localized: You need {0} more eloquence.
     m_Metadata:
       m_Items: []
+  - m_Id: 4200000006
+    m_Localized: Click the board to see the Partisans you can convert!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000007
+    m_Localized: 'Thanks to me, partisans cost you {0} less eloquence! Click the board.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4200000008
+    m_Localized: 'Thanks to me, one partisan is on the house! Click the board to pick it.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
