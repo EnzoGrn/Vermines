@@ -57,11 +57,29 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
+        #region Source
+
+        /// <summary>
+        /// The card that plays this effect while its prompt is open: a copying card (Dracoleon, Proles Caduca) plays
+        /// the effect of another card, and it is the one that cannot be sacrificed.
+        /// </summary>
+        private ICard _Source;
+
+        /// <summary>
+        /// The card that plays this effect: the one of the open prompt, else the current play source, else the card carrying it.
+        /// </summary>
+        public ICard GetSource()
+        {
+            return _Source ?? EffectPlaySource.Of(this);
+        }
+
+        #endregion
+
         #region Targets
 
         /// <summary>
-        /// The partisans this effect can sacrifice: the partisans on the player's table, except the card carrying the effect
-        /// (the effect asks for another partisan).
+        /// The partisans this effect can sacrifice: the partisans on the player's table, except the card playing the effect
+        /// (the effect asks for another partisan, see <see cref="GetSource"/>).
         /// </summary>
         public List<ICard> GetTargets(PlayerController player)
         {
@@ -78,11 +96,13 @@ namespace Vermines.Gameplay.Cards.Effect {
         }
 
         /// <summary>
-        /// True when the card is the one carrying this effect: it cannot sacrifice itself.
+        /// True when the card is the one playing this effect: it cannot sacrifice itself.
         /// </summary>
         public bool IsSource(ICard card)
         {
-            return card != null && Card != null && card.ID == Card.ID;
+            ICard source = GetSource();
+
+            return card != null && source != null && card.ID == source.ID;
         }
 
         #endregion
@@ -110,6 +130,8 @@ namespace Vermines.Gameplay.Cards.Effect {
         {
             PlayerController player = Context.NetworkGame.GetPlayer(playerRef);
 
+            _Source = null;
+
             if (IsScriptedOpponent(playerRef)) {
                 PlayForScriptedOpponent(playerRef, player);
 
@@ -132,7 +154,10 @@ namespace Vermines.Gameplay.Cards.Effect {
                 return;
             }
 
-            GameEvents.OnEffectPromptRequested.Invoke(new EffectPrompt(EffectPromptKind.Sacrifice, CardType.None, Card));
+            // Kept until the choice: the click on the table comes after the copy effect that played this one.
+            _Source = GetSource();
+
+            GameEvents.OnEffectPromptRequested.Invoke(new EffectPrompt(EffectPromptKind.Sacrifice, CardType.None, _Source));
             GameEvents.OnCardSacrificedRequested.AddListener(OnSacrificed);
             GameEvents.OnTurnTimerExpired.AddListener(CancelPrompt);
         }
@@ -146,6 +171,8 @@ namespace Vermines.Gameplay.Cards.Effect {
                 return;
             GameEvents.OnCardSacrificedRequested.RemoveListener(OnSacrificed);
             GameEvents.OnTurnTimerExpired.RemoveListener(CancelPrompt);
+
+            _Source = null;
 
             // Sent before the prompt closes: closing it can end the gain phase (GameplayUIGainSummary).
             player.OnCardSacrificed(card.ID);
@@ -185,6 +212,8 @@ namespace Vermines.Gameplay.Cards.Effect {
         {
             GameEvents.OnCardSacrificedRequested.RemoveListener(OnSacrificed);
             GameEvents.OnTurnTimerExpired.RemoveListener(CancelPrompt);
+
+            _Source = null;
         }
 
         public override void NetworkEventFunction(PlayerRef player, string data)

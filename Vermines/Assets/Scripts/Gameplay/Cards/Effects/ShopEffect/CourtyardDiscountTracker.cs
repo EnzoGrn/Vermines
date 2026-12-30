@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System;
 using Fusion;
 
 namespace Vermines.Gameplay.Cards.Effect {
@@ -13,7 +12,7 @@ namespace Vermines.Gameplay.Cards.Effect {
     /// <remarks>
     /// A discount is registered when its effect is played (a passive starts with the turn of its owner) and removed when it stops,
     /// so a partisan put on the table before its effect started is not a source yet.
-    /// The copy effects (Dracoleon, Proles Caduca) play the effects of another card: they name themselves as the source with <see cref="PlayFor"/>.
+    /// The copy effects (Dracoleon, Proles Caduca) play the effects of another card: they name themselves as the source with <see cref="EffectPlaySource.Push"/>.
     /// Every peer plays the effects, so every peer knows the discounts of every player.
     /// </remarks>
     public static class CourtyardDiscountTracker {
@@ -56,35 +55,11 @@ namespace Vermines.Gameplay.Cards.Effect {
             public NetworkRunner Runner;
         }
 
-        /// <summary>
-        /// Restores the previous source when disposed.
-        /// </summary>
-        public readonly struct SourceScope : IDisposable {
-
-            private readonly bool _Pushed;
-
-            public SourceScope(ICard source)
-            {
-                _Pushed = source != null;
-
-                if (_Pushed)
-                    _Sources.Push(source);
-            }
-
-            public void Dispose()
-            {
-                if (_Pushed && _Sources.Count > 0)
-                    _Sources.Pop();
-            }
-        }
-
         #endregion
 
         #region Attributes
 
         private static readonly List<Discount> _Discounts = new();
-
-        private static readonly Stack<ICard> _Sources = new();
 
         /// <summary>
         /// The discounts applied right now, in the order they started.
@@ -94,15 +69,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         #endregion
 
         #region Methods
-
-        /// <summary>
-        /// Names the card that plays the effects of another card, until the scope is disposed.
-        /// </summary>
-        /// <param name="source">The copying card (Dracoleon, Proles Caduca...).</param>
-        public static SourceScope PlayFor(ICard source)
-        {
-            return new SourceScope(source);
-        }
 
         /// <summary>
         /// Registers a discount when its effect starts.
@@ -118,7 +84,7 @@ namespace Vermines.Gameplay.Cards.Effect {
             // Forget the discounts of an ended game (their Stop never came).
             _Discounts.RemoveAll(discount => discount.Runner == null || !discount.Runner.IsRunning);
 
-            ICard source = _Sources.Count > 0 ? _Sources.Peek() : effect.Card;
+            ICard source = EffectPlaySource.Of(effect);
 
             _Discounts.Add(new Discount {
                 Player = player,
@@ -147,7 +113,8 @@ namespace Vermines.Gameplay.Cards.Effect {
         public static void Clear()
         {
             _Discounts.Clear();
-            _Sources.Clear();
+
+            EffectPlaySource.Clear();
         }
 
         #endregion
