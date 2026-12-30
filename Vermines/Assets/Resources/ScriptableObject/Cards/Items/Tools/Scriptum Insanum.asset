@@ -23,10 +23,10 @@ MonoBehaviour:
   Effects:
   - {fileID: 11400000, guid: c7cf38ad0e80f9e46a952811807bb34d, type: 2}
   ReduceInSilence: 0
-  _RecycleEloquence: 3
-  _Eloquence: 4
+  _RecycleEloquence: 4
+  _Eloquence: 5
   IsFree: 0
-  CurrentEloquence: 4
+  CurrentEloquence: 5
   _Souls: 0
   CurrentSouls: 0
   _SpriteName: 

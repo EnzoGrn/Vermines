@@ -120,8 +120,8 @@ namespace Vermines.ShopSystem.Data {
         {
             if (!Sections.TryGetValue(type, out var section))
                 return new Dictionary<int, ICard>();
-            if (section is CourtyardSection courtyard)
-                return new Dictionary<int, ICard>(courtyard.AvailableCards);
+            if (section is CourtyardSection courtyard) // Fixed layout: pile I slots then pile II slots (see CourtyardSection.SlotKey).
+                return courtyard.GetDisplayLayout();
             if (section is MarketSection market) {
                 Dictionary<int, ICard> result = new();
 

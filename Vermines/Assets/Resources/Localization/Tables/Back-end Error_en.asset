@@ -138,6 +138,10 @@ MonoBehaviour:
     m_Localized: You cannot discard a partisan card without a discard effect.
     m_Metadata:
       m_Items: []
+  - m_Id: 60300000000000001
+    m_Localized: This power must sacrifice a partisan other than the {0}.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

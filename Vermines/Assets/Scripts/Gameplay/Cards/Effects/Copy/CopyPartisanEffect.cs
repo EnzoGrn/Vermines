@@ -6,7 +6,7 @@ using System;
 using Fusion;
 
 namespace Vermines.Gameplay.Cards.Effect {
-
+    using System.Runtime.Versioning;
     using Vermines.CardSystem.Data;
     using Vermines.CardSystem.Data.Effect;
     using Vermines.CardSystem.Elements;
@@ -19,7 +19,7 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #region Constants
 
-        private static readonly string copyTemplate = "Play the effect of a different partisan.";
+        private static readonly string copyTemplate = "Play the effect of a partisan visible in the courtyard.";
 
         #endregion
 
@@ -43,8 +43,8 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #region UI Elements
 
-        public Sprite PartisanCardIcon = null;
         public Sprite PartisanEffectIcon = null;
+        public Sprite CourtyardIcon = null;
 
         #endregion
 
@@ -120,6 +120,13 @@ namespace Vermines.Gameplay.Cards.Effect {
 
             ICard card = CardSetDatabase.Instance.GetCardByID(data);
 
+            // Only a visible partisan of the courtyard can be copied (same check on every peer, the courtyard is the same everywhere).
+            if (card == null || !EffectCandidates.ForCopyPartisan(Context, CardType.Partisan, Card).Exists(candidate => candidate.ID == card.ID)) {
+                Debug.LogWarning($"[CopyPartisanEffect] Player {playerRef} cannot copy the card {data}: it is not a visible partisan of the courtyard.");
+
+                return;
+            }
+
             Card.Data.CopyEffect(card.Data.Effects);
 
             foreach (var effect in card.Data.Effects) {
@@ -163,8 +170,7 @@ namespace Vermines.Gameplay.Cards.Effect {
         {
             List<(string, Sprite)> elements = new() {
                 { (null, PartisanEffectIcon) },
-                { (" != ", null) },
-                { (null, PartisanCardIcon) }
+                { (null, CourtyardIcon) }
             };
 
             return elements;
@@ -181,8 +187,8 @@ namespace Vermines.Gameplay.Cards.Effect {
 
             if (PartisanEffectIcon == null)
                 PartisanEffectIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Effect");
-            if (PartisanCardIcon == null)
-                PartisanCardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Played");
+            if (CourtyardIcon == null)
+                CourtyardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Courtyard");
         }
 
         #region Editor Editor

@@ -25,6 +25,9 @@ namespace Vermines.Tutorial.Integration {
 
         public const string DeckReshuffled = "deck_reshuffled";
 
+        /// <summary>Arg = ID of the card revealed in the courtyard, Value = its pile (1 or 2).</summary>
+        public const string CourtCardAdded = "court_card_added";
+
         #endregion
 
         #region Resources (Value = new total)

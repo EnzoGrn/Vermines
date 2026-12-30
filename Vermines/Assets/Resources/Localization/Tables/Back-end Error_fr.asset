@@ -147,6 +147,10 @@ MonoBehaviour:
       de d\xE9fausse."
     m_Metadata:
       m_Items: []
+  - m_Id: 60300000000000001
+    m_Localized: "Ce pouvoir doit sacrifier un autre partisan que {0}."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

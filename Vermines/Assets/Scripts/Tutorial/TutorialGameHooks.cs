@@ -118,6 +118,19 @@ namespace Vermines.Tutorial.Integration {
         }
 
         /// <summary>
+        /// A card was added to the courtyard (PlayerController.RPC_AddCardInCourtyard, on every peer):
+        ///   publishes "court_card_added" (prefixed "opponent_" when a scripted opponent added it), Arg = card ID, Value = pile.
+        /// </summary>
+        public static void ReportCourtCardAdded(ICard card, int level, PlayerRef player)
+        {
+            if (!TutorialMatch.IsActive || card == null)
+                return;
+            string id = TutorialMatch.IndexOf(player) > 0 ? VerminesTutorialEvents.OpponentPrefix + VerminesTutorialEvents.CourtCardAdded : VerminesTutorialEvents.CourtCardAdded;
+
+            TutorialEventBus.Publish(id, TutorialCardIds.Key(card), level);
+        }
+
+        /// <summary>
         /// The lessons teach the sacrifice with the dagger: during a lesson, the Sacrifice phase ends by itself (SacrificePhase.Run).
         /// </summary>
         public static bool SkipSacrificePhase => TutorialMatch.IsActive;

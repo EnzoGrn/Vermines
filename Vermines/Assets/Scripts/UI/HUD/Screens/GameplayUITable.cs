@@ -7,6 +7,7 @@ using Vermines.CardSystem.Elements;
 using Vermines.CardSystem.Enumerations;
 using Vermines.Core.Scene;
 using Vermines.Gameplay.Cards.Effect;
+using Vermines.Gameplay.Errors;
 using Vermines.Gameplay.Phases;
 using Vermines.Gameplay.Phases.Enumerations;
 using Vermines.Player;
@@ -369,6 +370,13 @@ namespace Vermines.UI.Screen
 
             if (EffectPromptState.IsActive(EffectPromptKind.Sacrifice))
             {
+                // A sacrifice effect asks for another partisan: the card carrying it cannot be chosen.
+                if (EffectPromptState.TryGetCurrent(out EffectPrompt prompt) && prompt.Source != null && prompt.Source.ID == card.ID)
+                {
+                    ReportSacrificeSourceCard(card);
+
+                    return;
+                }
                 Controller.ShowDualPopup(new SacrificeStrategy(card));
 
                 return;
@@ -394,6 +402,25 @@ namespace Vermines.UI.Screen
                     return;
                 }
             }
+        }
+
+        /// <summary>
+        /// Tells the player that the card carrying the sacrifice effect cannot be sacrificed by it (error toast, tutorial coach).
+        /// </summary>
+        private void ReportSacrificeSourceCard(ICard card)
+        {
+            PlayerController player = PlayerController.Local;
+            GameActionError error = new GameActionError
+            {
+                Scope       = ErrorScope.Local,
+                Target      = player.Object.InputAuthority,
+                Severity    = ErrorSeverity.Minor,
+                Location    = ErrorLocation.Sacrifice,
+                MessageKey  = "Sacrifice_SourceCard",
+                MessageArgs = new GameActionErrorArgs(card.Data.Name)
+            };
+
+            GameEvents.OnActionRefused.Invoke(error, GameActionError.Localize(error));
         }
 
         private void OnCardSacrificed(ICard card)

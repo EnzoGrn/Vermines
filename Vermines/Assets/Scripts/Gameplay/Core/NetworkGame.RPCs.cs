@@ -18,11 +18,21 @@ namespace Vermines.Core {
         }
 
         [Rpc(RpcSources.All, RpcTargets.StateAuthority, Channel = RpcChannel.Reliable)]
-        public void RPC_AddCardInCourtyard(int playerID, int level, RpcInfo info = default)
+        public void RPC_AddCardInCourtyard(int playerID, int level, int coverSlot, RpcInfo info = default)
         {
-            if (!IsRpcSourceValid(info, playerID)) { Debug.Log("[CHAIN] REJECTED by IsRpcSourceValid"); return; }
-            if (!IsGameplayReady()) { Debug.Log("[CHAIN] REJECTED by IsGameplayReady"); return; }
-            _Gameplay.OnCardAddInCourtyard(PlayerRef.FromEncoded(playerID), level);
+            if (!IsRpcSourceValid(info, playerID)) {
+                Debug.Log("[CHAIN] REJECTED by IsRpcSourceValid");
+                
+                return;
+            }
+
+            if (!IsGameplayReady()) {
+                Debug.Log("[CHAIN] REJECTED by IsGameplayReady");
+                
+                return;
+            }
+
+            _Gameplay.OnCardAddInCourtyard(PlayerRef.FromEncoded(playerID), level, coverSlot);
         }
 
         #endregion

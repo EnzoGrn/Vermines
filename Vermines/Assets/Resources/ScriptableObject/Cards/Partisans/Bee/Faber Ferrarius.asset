@@ -27,7 +27,7 @@ MonoBehaviour:
   _Eloquence: 14
   IsFree: 0
   CurrentEloquence: 14
-  _Souls: 20
-  CurrentSouls: 20
+  _Souls: 21
+  CurrentSouls: 21
   _SpriteName: 
   _Sprite: {fileID: 21300000, guid: bc7d74a5b93cbc64fbacddbc463255b3, type: 3}

@@ -88,3 +88,6 @@ crashlytics-build.properties
 
 # Others
 **/[Aa]ssets/_Recovery
+
+# Articial Intelligence Generated Assets
+**/.claude-build/

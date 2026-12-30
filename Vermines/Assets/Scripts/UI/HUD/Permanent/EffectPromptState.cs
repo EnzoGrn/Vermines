@@ -23,6 +23,16 @@ namespace Vermines.UI
         public static bool IsActive(EffectPromptKind kind)
             => _Current.HasValue && _Current.Value.Kind == kind;
 
+        /// <summary>
+        /// The pending prompt, if any (e.g. to show its screen again after another screen hid it).
+        /// </summary>
+        public static bool TryGetCurrent(out EffectPrompt prompt)
+        {
+            prompt = _Current.GetValueOrDefault();
+
+            return _Current.HasValue;
+        }
+
         public static void Set(EffectPrompt prompt)
         {
             _Current = prompt;

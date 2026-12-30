@@ -46,6 +46,12 @@ public static class GameEvents
     // --- CARD DISCARD ---
     public static readonly TrackedEvent<ICard> OnCardDiscarded = new("OnCardDiscarded");
 
+    // --- Given / destroyed cards (Maledictus Aurum) ---
+    // Raised on every peer: card (its Owner is the receiver), giver.
+    public static readonly TrackedEvent<ICard, PlayerRef> OnCardGiven = new("OnCardGiven");
+    // Raised on every peer when a card is removed from the game by an effect: card, player who held it.
+    public static readonly TrackedEvent<ICard, PlayerRef> OnCardDestroyed = new("OnCardDestroyed");
+
     // --- CARD UI EVENTS ---
     public static readonly TrackedEvent<ICard, int> OnCardClicked = new("OnCardClicked");
     public static readonly TrackedEvent<ShopType, int> OnShopSlotClicked = new("OnShopSlotClicked");

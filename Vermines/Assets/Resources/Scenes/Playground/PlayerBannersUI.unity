@@ -680,7 +680,7 @@ MonoBehaviour:
   - Grillon
   _FillDecks: 1
   _ShowTurnButtons: 1
-  _MaxEloquence: 20
+  _MaxEloquence: 19
   _SoulsLimit: 100
   _SoulsOverflowMargin: 30
 --- !u!1001 &2741824342670056376

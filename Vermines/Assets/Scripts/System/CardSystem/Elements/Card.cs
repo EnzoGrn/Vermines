@@ -23,6 +23,12 @@
 
         public PlayerRef Owner { get; set; }
 
+        /// <summary>
+        /// The player who put this card in the game of its owner with an effect (PlayerRef.None otherwise).
+        /// E.g. the Scortopheles player who placed a Maledictus Aurum in an opponent's discard.
+        /// </summary>
+        public PlayerRef GivenBy { get; set; }
+
         public SceneContext Context { get; set; }
     }
 
@@ -47,6 +53,8 @@
         public bool HasBeenActivatedThisTurn { get; set; }
 
         public PlayerRef Owner { get; set; }
+
+        public PlayerRef GivenBy { get; set; }
 
         public SceneContext Context { get; set; }
     }

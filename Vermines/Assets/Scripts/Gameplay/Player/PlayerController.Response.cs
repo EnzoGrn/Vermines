@@ -18,6 +18,7 @@ namespace Vermines.Player {
     using Vermines.ShopSystem.Commands;
     using Vermines.ShopSystem.Data;
     using Vermines.ShopSystem.Enumerations;
+    using Vermines.Tutorial.Integration;
     using Vermines.UI;
     using Vermines.UI.Card;
     using Vermines.UI.Screen;
@@ -43,12 +44,17 @@ namespace Vermines.Player {
         }
 
         [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
-        public void RPC_AddCardInCourtyard(NetworkChronicleEntry nEntry, int level)
+        public void RPC_AddCardInCourtyard(NetworkChronicleEntry nEntry, int level, int coverSlot)
         {
             ShopData              shop = Context.GameplayMode.Shop;
             CourtyardSection courtyard = shop.Sections[ShopType.Courtyard] as CourtyardSection;
 
-            courtyard.AddCard(level);
+            ICard added = courtyard.AddCard(level, coverSlot);
+
+            if (added == null)
+                Debug.LogWarning($"[PlayerController] Courtyard: no card added (level {level}, cover slot {coverSlot}).");
+            else
+                TutorialGameHooks.ReportCourtCardAdded(added, level, Object.InputAuthority);
 
             GameEvents.OnShopRefilled.Invoke(ShopType.Courtyard, shop.GetDisplayCards(ShopType.Courtyard));
 
@@ -118,31 +124,73 @@ namespace Vermines.Player {
         {
             ICard card = CardSetDatabase.Instance.GetCardByID(cardId);
 
+            if (card == null) {
+                Debug.LogError($"[SERVER]: Player {Object.InputAuthority} recycled a card that doesn't exist ({cardId}).");
+
+                return;
+            }
+
+            // The state authority already processed the recycle and played its effects (StandartGameplay.OnCardRecycled).
             if (!HasStateAuthority) {
-                ICommand cardSacrifiedCommand = new CLIENT_CardRecycleCommand(this, cardId, Context.GameplayMode.Shop.Sections[ShopType.Market]);
+                ICommand cardRecycledCommand = new CLIENT_CardRecycleCommand(this, cardId, Context.GameplayMode.Shop.Sections[ShopType.Market]);
 
-                CommandInvoker.ExecuteCommand(cardSacrifiedCommand);
-            }
+                CommandInvoker.ExecuteCommand(cardRecycledCommand);
 
-            foreach (AEffect effect in card.Data.Effects) {
-                if ((effect.Type & EffectType.Recycle) != 0)
-                    effect.Play(Object.InputAuthority);
-            }
-
-            foreach (ICard playedCard in PlayedCards) {
-                if (playedCard == card)
-                    continue;
-                if (playedCard.Data.Effects != null) {
-                    foreach (AEffect effect in playedCard.Data.Effects) {
-                        if ((effect.Type & EffectType.OnOtherRecycle) != 0)
-                            effect.Play(Object.InputAuthority);
-                    }
-                }
+                PlayRecycleEffects(card);
             }
 
             GameEvents.OnCardRecycled.Invoke(card);
 
             AddChronicle(nEntry.ToChronicleEntry());
+        }
+
+        /// <summary>
+        /// Plays every effect triggered by the recycle of a card, on the peer that calls it:
+        ///     - the Recycle effects of the recycled card (a choice screen for the owner when the card has several),
+        ///     - the OnOtherRecycle effects of the played cards and of the god.
+        /// Called by the state authority in StandartGameplay.OnCardRecycled, and by the other peers in RPC_CardRecycled.
+        /// Like the other effects, the network changes are applied by the state authority only, and the prompts by the owner only.
+        /// </summary>
+        public void PlayRecycleEffects(ICard card)
+        {
+            if (card == null || card.Data == null)
+                return;
+            PlayerRef owner = Object.InputAuthority;
+
+            if (card.Data.Effects != null) {
+                if (card.Data.HasChoiceEffect(EffectType.Recycle)) {
+                    // Several recycle effects: the owner picks one (OnEffectChoice -> RPC_EffectChosen plays it on every peer).
+                    if (owner == Context.Runner.LocalPlayer) {
+                        GameplayUIController uiController = GameplayUI;
+
+                        if (uiController != null) {
+                            uiController.GetActiveScreen(out GameplayUIScreen origin);
+                            uiController.ShowWithParams<GameplayUIChoiceEffect, ICard>(card, origin is GameplayUIChoiceEffect ? null : origin);
+                        }
+                    }
+                } else {
+                    foreach (AEffect effect in card.Data.Effects) {
+                        if (effect != null && (effect.Type & EffectType.Recycle) != 0)
+                            effect.Play(owner);
+                    }
+                }
+            }
+
+            foreach (ICard playedCard in PlayedCards) {
+                if (playedCard == null || playedCard == card || playedCard.Data?.Effects == null)
+                    continue;
+                foreach (AEffect effect in playedCard.Data.Effects) {
+                    if (effect != null && (effect.Type & EffectType.OnOtherRecycle) != 0)
+                        effect.Play(owner);
+                }
+            }
+
+            if (God != null && God.Effects != null) {
+                foreach (AEffect effect in God.Effects) {
+                    if (effect != null && (effect.Type & EffectType.OnOtherRecycle) != 0)
+                        effect.Play(owner);
+                }
+            }
         }
 
         #endregion
@@ -160,6 +208,9 @@ namespace Vermines.Player {
 
             Context.HandManager.RemoveCard(card);
 
+            // Some effects run on every discard, even a discard "without effect" (end of turn, turn timer): e.g. Maledictus Aurum.
+            if (!hasEffect && card?.Data != null && card.Data.HasForcedDiscardEffect())
+                hasEffect = true;
             if (!hasEffect) {
                 if (Object.InputAuthority == Context.Runner.LocalPlayer) {
                     DiscardDropHandler discardDropHandler = DiscardDrop;
@@ -255,6 +306,10 @@ namespace Vermines.Player {
         public void RPC_ActivateEffect(int cardID)
         {
             ICard card = CardSetDatabase.Instance.GetCardByID(cardID);
+
+            if (card == null)
+                return;
+            card.HasBeenActivatedThisTurn = true;
 
             foreach (AEffect effect in card.Data.Effects) {
                 if ((effect.Type & EffectType.Activate) != 0)

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using Vermines.CardSystem.Elements;
 using Vermines.Gameplay.Cards.Effect;
+using Vermines.Gameplay.Phases.Enumerations;
 using Vermines.Gameplay.Errors;
 using Vermines.Player;
 using Vermines.UI.GameTable;
@@ -43,6 +44,12 @@ namespace Vermines.UI.Card
         // player instant feedback without a network round-trip.
         protected bool IsMyTurn => PlayerController.Local.Context.GameplayMode.IsMyTurn;
 
+        /// <summary>
+        /// Cards are played (and discarded) during the action phase only: the server refuses them otherwise (ADMIN_CheckPlayCommand),
+        /// and outside of it nobody listens to OnCardPlayedRequested, so the card would stay on the table without being played.
+        /// </summary>
+        protected bool IsActionPhase => PlayerController.Local.Context.GameplayMode.PhaseManager.CurrentPhase == PhaseType.Action;
+
         protected bool IsSlotTaken => slot.CardDisplay != null && slot.CardDisplay.gameObject.activeSelf;
 
         protected bool IsTableFull
@@ -61,6 +68,22 @@ namespace Vermines.UI.Card
         /// </summary>
         protected void ReportNotYourTurn(ICard card, bool discard)
         {
+            ReportRefused(card, discard, discard ? "Table_Discard_NotYourTurn" : "Table_Play_NotYourTurn");
+        }
+
+        /// <summary>
+        /// Tells the player that the card cannot be played (or discarded) outside of the action phase.
+        /// </summary>
+        protected void ReportWrongPhase(ICard card, bool discard)
+        {
+            ReportRefused(card, discard, discard ? "Table_Discard_WrongPhase" : "Table_Play_WrongPhase");
+        }
+
+        /// <summary>
+        /// Sends a refused drop to GameEvents.OnActionRefused (error toast, tutorial coach) with the given "Back-end Error" key.
+        /// </summary>
+        protected void ReportRefused(ICard card, bool discard, string messageKey)
+        {
             PlayerController player = PlayerController.Local;
 
             if (player == null || player.Object == null || !player.Object.IsValid)
@@ -71,7 +94,7 @@ namespace Vermines.UI.Card
                 Target      = player.Object.InputAuthority,
                 Severity    = ErrorSeverity.Minor,
                 Location    = discard ? ErrorLocation.Discard : ErrorLocation.Table,
-                MessageKey  = discard ? "Table_Discard_NotYourTurn" : "Table_Play_NotYourTurn",
+                MessageKey  = messageKey,
                 MessageArgs = new GameActionErrorArgs(card != null ? card.ID.ToString() : "-1")
             };
 
@@ -106,6 +129,16 @@ namespace Vermines.UI.Card
             if (card == null)
             {
                 drag.ReturnToOriginalPosition();
+
+                return;
+            }
+
+            // E.g. a partisan dropped during the gain phase: back to the hand with an error.
+            if (!IsActionPhase)
+            {
+                drag.ReturnToOriginalPosition();
+
+                ReportWrongPhase(card, false);
 
                 return;
             }

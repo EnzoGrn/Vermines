@@ -10,7 +10,12 @@ namespace Vermines.Gameplay.Cards.Effect
         Remove,
         Sacrifice,
         Discard,
-        Spend
+        Spend,
+
+        /// <summary>
+        /// Choose a sacrificed partisan whose effect is played (PlaySacrificedPartisanEffect).
+        /// </summary>
+        PlaySacrificed
     }
 
     /// <summary>

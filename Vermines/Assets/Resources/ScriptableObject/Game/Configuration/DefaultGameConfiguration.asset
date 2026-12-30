@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   NumberOfCardsToStartWith: 3
   NumberOfCardsToDrawAtEndOfTurn: 3
-  MaxEloquence: 20
+  MaxEloquence: 19
   EloquenceToStartWith: 0
   NumberOfEloquencesEarnInGainPhase: 2
   MaxSoul: 100

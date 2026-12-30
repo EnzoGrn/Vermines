@@ -79,6 +79,8 @@ namespace Vermines.UI.Card
                 drag.ReturnToOriginalPosition();
                 slot.ResetSlot();
 
+                ReportWrongPhase(card, true);
+
                 return;
             }
 

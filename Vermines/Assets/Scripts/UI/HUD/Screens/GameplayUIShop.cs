@@ -223,6 +223,9 @@ namespace Vermines.UI.Screen
             var entries = new List<ShopCardEntry>();
 
             Dictionary<int, int> stackCounts = GetStackCounts(type);
+            CourtyardSection courtyard = type == ShopType.Courtyard && Context.GameplayMode.Shop.Sections.TryGetValue(type, out var section)
+                ? section as CourtyardSection
+                : null;
 
             for (int i = 0; i < newList.Count; i++)
             {
@@ -232,7 +235,11 @@ namespace Vermines.UI.Screen
                 int stackCount = newCard != null && stackCounts.TryGetValue(newCard.ID, out int count)
                     ? count
                     : 1;
-                entries.Add(new ShopCardEntry(newCard, isNew, stackCount));
+                // Courtyard list = fixed layout (CourtyardSection.GetDisplayLayout), so i is a slot key.
+                int coveredCount = courtyard != null && newCard != null
+                    ? courtyard.GetCoveredCount(CourtyardSection.LevelOfKey(i), CourtyardSection.SlotOfKey(i))
+                    : 0;
+                entries.Add(new ShopCardEntry(newCard, isNew, stackCount, coveredCount));
             }
 
             return entries;

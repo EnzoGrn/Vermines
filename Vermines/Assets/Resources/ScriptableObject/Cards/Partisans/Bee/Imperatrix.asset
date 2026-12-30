@@ -24,10 +24,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9b3a160887c415e438355301226f146f, type: 2}
   ReduceInSilence: 0
   _RecycleEloquence: 0
-  _Eloquence: 16
+  _Eloquence: 14
   IsFree: 0
-  CurrentEloquence: 16
-  _Souls: 25
-  CurrentSouls: 25
+  CurrentEloquence: 14
+  _Souls: 21
+  CurrentSouls: 21
   _SpriteName: 
   _Sprite: {fileID: 21300000, guid: 27243b931a767484c9096b2add764f0c, type: 3}

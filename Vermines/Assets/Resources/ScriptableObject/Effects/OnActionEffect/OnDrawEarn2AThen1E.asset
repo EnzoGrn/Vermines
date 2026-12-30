@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28c2d85637cf4697b0e8a113bc8f9163, type: 3}
+  m_Name: OnDrawEarn2AThen1E
+  m_EditorClassIdentifier: Vermines::Vermines.Gameplay.Cards.Effect.OnCardDrawnEffect
+  Context:
+    PeerUserID: 
+    Audio: {fileID: 0}
+    UI: {fileID: 0}
+    ObjectCache: {fileID: 0}
+    SceneInput: {fileID: 0}
+    Settings: {fileID: 0}
+    CustomGameScenePath: 
+    MatchmakingScenePath: 
+    GameScenePath: 
+    IsVisible: 0
+    HasInput: 0
+    Runner: {fileID: 0}
+    SceneChangeController: {fileID: 0}
+    HandManager: {fileID: 0}
+    NetworkGame: {fileID: 0}
+    GameplayMode: {fileID: 0}
+    NetworkLobby: {fileID: 0}
+    Lobby: {fileID: 0}
+    Matchmaking: {fileID: 0}
+  _Description: Each time you draw a card, earn <b><color=red>2A</color></b> then earn <b><color=purple>1E</color></b>
+  _SubEffect: {fileID: 11400000, guid: 7e11e37e58054d0a88fecacd0594ff7c, type: 2}
+  DrawIcon: {fileID: 0}

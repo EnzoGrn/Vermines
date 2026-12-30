@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3bb757b4499f6c1429a162d44d6a92ad, type: 3}
-  m_Name: Earn6E
+  m_Name: Earn2ADraw1
   m_EditorClassIdentifier: 
   Context:
     PeerUserID: 
@@ -31,13 +31,12 @@ MonoBehaviour:
     GameplayMode: {fileID: 0}
     NetworkLobby: {fileID: 0}
     Lobby: {fileID: 0}
-    NetworkMatchmaking: {fileID: 0}
     Matchmaking: {fileID: 0}
-  _Description: Earn <b><color=purple>6E</color></b>
-  _Amount: 6
-  _DataToEarn: 0
+  _Description: Earn <b><color=red>2A</color></b> then draw 1 card
+  _Amount: 2
+  _DataToEarn: 1
   _Everyone: 0
-  _SubEffect: {fileID: 0}
+  _SubEffect: {fileID: 11400000, guid: 918d05dd08e941440a9f71870faede1b, type: 2}
   EloquenceIcon: {fileID: 21300000, guid: 4bfc719361e4f1f49a3001672b1d6bca, type: 3}
   SoulIcon: {fileID: 21300000, guid: a3c4b0860b11f9145b70a7d40201e163, type: 3}
   EveryoneIcon: {fileID: 21300000, guid: 8742c3f464831354f8480d90dbea50d3, type: 3}
