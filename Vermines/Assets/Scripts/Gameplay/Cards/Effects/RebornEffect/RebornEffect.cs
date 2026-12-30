@@ -42,13 +42,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite SacrifiedPartisanIcon = null;
-        public Sprite PlayPartisanIcon = null;
-
-        #endregion
-
         public override bool CanBePlayed(PlayerRef player, out string reasonKey)
         {
             PlayerController controller = Context.NetworkGame.GetPlayer(player);
@@ -145,17 +138,19 @@ namespace Vermines.Gameplay.Cards.Effect {
             player.AddChronicle(entry);
         }
 
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { ("1" , null) },
-                { (null, SacrifiedPartisanIcon) },
-                { ("->", null) },
-                { (null, PlayPartisanIcon) }
-            };
+        #region Visual
 
-            return elements;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Number(1).Icon(EffectIcon.AlreadySacrificed).Consequence().Icon(EffectIcon.PartisanZone);
         }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Get("effect.reborn");
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -165,11 +160,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (SacrifiedPartisanIcon == null)
-                SacrifiedPartisanIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_This_Card");
-            if (PlayPartisanIcon == null)
-                PlayPartisanIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Played");
         }
 
         #region Editor Editor

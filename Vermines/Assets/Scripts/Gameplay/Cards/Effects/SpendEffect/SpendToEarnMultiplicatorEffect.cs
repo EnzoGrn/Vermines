@@ -103,14 +103,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite EloquenceIcon = null;
-        public Sprite SoulIcon = null;
-        public Sprite ThenIcon = null;
-
-        #endregion
-
         public override void Play(PlayerRef player)
         {
             if (player != Context.Runner.LocalPlayer)
@@ -215,38 +207,26 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.Play(playerRef);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override bool StartsWithCost => true;
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new() {
-                { ("-X", null) }
-            };
-
-            if (DataToSpend == DataType.Eloquence) {
-                elements.Add((null, EloquenceIcon));
-            } else if (DataToSpend == DataType.Soul) {
-                elements.Add((null, SoulIcon));
-            }
-
-            elements.Add((" : ", null));
-
-            if (Multiplicator != 1)
-                elements.Add(($"+{Multiplicator}X", null));
-            else
-                elements.Add(($"+X", null));
-
-            if (DataToEarn == DataType.Eloquence) {
-                elements.Add((null, EloquenceIcon));
-            } else if (DataToEarn == DataType.Soul) {
-                elements.Add((null, SoulIcon));
-            }
-
-            if (SubEffect != null) {
-                elements.Add((null, ThenIcon));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            builder.Resource("-X", DataToSpend).Colon();
+            builder.Resource(Multiplicator != 1 ? $"+{Multiplicator}X" : "+X", DataToEarn);
+            builder.Effect(SubEffect, true);
         }
+
+        public override string BuildText()
+        {
+            string spend = EffectLocalization.Resource("X", DataToSpend);
+            string earn  = EffectLocalization.Resource(Multiplicator != 1 ? $"{Multiplicator}X" : "X", DataToEarn);
+
+            return WithSubText(EffectLocalization.Format("effect.spend_to_earn", ("spend", spend), ("earn", earn)));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -275,13 +255,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (EloquenceIcon == null)
-                EloquenceIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Eloquence");
-            if (SoulIcon == null)
-                SoulIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Souls");
-            if (ThenIcon == null)
-                ThenIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
         }
 
         #region Editor Editor

@@ -51,19 +51,21 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
+        #region Visual
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.game_start", ("sub", SubText()));
+        }
+
+        #endregion
+
         protected override void UpdateDescription()
         {
             base.UpdateDescription();
 
             if (SubEffect != null)
                 Description += ".";
-        }
-
-        public override List<(string, Sprite)> Draw()
-        {
-            if (SubEffect != null)
-                return SubEffect.Draw();
-            return base.Draw();
         }
 
         private void OnEnable()

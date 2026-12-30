@@ -51,10 +51,23 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
+        #region Visual
 
-        #region UI Elements
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.PartisanZone);
 
-        public Sprite PlayedIcon = null;
+            if (SubEffect == null)
+                return;
+            if (!SubEffect.StartsWithCost)
+                builder.Colon();
+            SubEffect.BuildGlyphs(builder);
+        }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.play", ("card", EffectLocalization.CardName(Card)), ("sub", SubText()));
+        }
 
         #endregion
 
@@ -66,26 +79,9 @@ namespace Vermines.Gameplay.Cards.Effect {
                 Description += ".";
         }
 
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { (null, PlayedIcon) }
-            };
-
-            if (SubEffect != null) {
-                elements.Add((":", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
-        }
-
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (PlayedIcon == null)
-                PlayedIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Card");
         }
 
         #region Editor

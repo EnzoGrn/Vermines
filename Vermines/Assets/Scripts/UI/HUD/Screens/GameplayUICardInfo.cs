@@ -165,7 +165,7 @@ namespace Vermines.UI.Screen
                 _CardDescription.text = string.Empty;
                 foreach (var effect in cardContext.Data.Effects)
                 {
-                    _CardDescription.text += "- " + effect.Description + "\n";
+                    _CardDescription.text += "- " + effect.LocalizedDescription + "\n";
                 }
             }
             if (_CardSouls != null)

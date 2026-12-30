@@ -120,14 +120,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite EloquenceIcon = null;
-        public Sprite SoulIcon      = null;
-        public Sprite GiverIcon     = null;
-
-        #endregion
-
         #region Effect
 
         public override void Play(PlayerRef playerRef)
@@ -180,34 +172,12 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region Draw
-
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new();
-
-            if (DataToEarn == DataType.Eloquence) {
-                elements.Add(($"+{Amount}E", null));
-                elements.Add((null, EloquenceIcon));
-            } else if (DataToEarn == DataType.Soul) {
-                elements.Add(($"+{Amount}A", null));
-                elements.Add((null, SoulIcon));
-            }
-
-            elements.Add((null, GetGiverGodIcon()));
-
-            if (SubEffect != null) {
-                elements.Add((linkerTemplate, null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
-        }
+        #region Giver
 
         /// <summary>
-        /// The icon of the god who earns: the god of the player who gave the card when known, else GiverGod, else GiverIcon.
+        /// The god who earns: the god of the player who gave the card when known, else GiverGod.
         /// </summary>
-        private Sprite GetGiverGodIcon()
+        private God GetGiverGod()
         {
             God god = GiverGod;
 
@@ -217,13 +187,40 @@ namespace Vermines.Gameplay.Cards.Effect {
                 if (giver != null && giver.God != null)
                     god = giver.God;
             }
-
-            if (god == null)
-                return GiverIcon;
-            if (god.BannerIcon != null)
-                return god.BannerIcon;
-            return god.DivinitySprite != null ? god.DivinitySprite : GiverIcon;
+            return god;
         }
+
+        #endregion
+
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Resource(Amount, DataToEarn);
+
+            God god = GetGiverGod();
+
+            if (god != null && !string.IsNullOrEmpty(god.Name))
+                builder.Text(god.Name);
+            else
+                builder.Icon(EffectIcon.OtherPlayer);
+            builder.Effect(SubEffect, true);
+        }
+
+        public override string BuildText()
+        {
+            God    god   = GetGiverGod();
+            string value = EffectLocalization.Resource(Amount, DataToEarn);
+            string text  = god != null && !string.IsNullOrEmpty(god.Name)
+                ? EffectLocalization.Format("effect.giver_earns", ("god", $"<b>{god.Name}</b>"), ("value", value))
+                : EffectLocalization.Format("effect.giver_earns.player", ("value", value));
+
+            return WithSubText(text);
+        }
+
+        #endregion
+
+        #region Description
 
         protected override void UpdateDescription()
         {
@@ -245,13 +242,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (EloquenceIcon == null)
-                EloquenceIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Eloquence");
-            if (SoulIcon == null)
-                SoulIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Souls");
-            if (GiverIcon == null)
-                GiverIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Everyone");
         }
 
         #endregion

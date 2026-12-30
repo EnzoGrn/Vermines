@@ -188,7 +188,7 @@ namespace Vermines.UI.Plugin
             if (descriptionText)
             {
                 foreach (var effect in card.Data.Effects)
-                    descriptionText.text += effect.Description + "\n";
+                    descriptionText.text += effect.LocalizedDescription + "\n";
             }
 
             if (soulValueText && card.Data.Souls > 0)

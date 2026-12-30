@@ -47,12 +47,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite PartisanIcon = null;
-
-        #endregion
-
         public override void OnAction(string ActionMessage, PlayerRef player, ICard card)
         {
             if (player == Card.Owner) {
@@ -63,19 +57,21 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.OnAction(ActionMessage, player, card);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new();
-
-            if (SubEffect != null) {
-                elements.AddRange(SubEffect.Draw());
-                elements.Add(("/", null));
-            }
-
-            elements.Add((null, PartisanIcon));
-
-            return elements;
+            if (SubEffect != null)
+                SubEffect.BuildGlyphs(builder);
+            builder.Per().Icon(EffectIcon.Partisan);
         }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.card_played", ("sub", SubText()));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -93,9 +89,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (PartisanIcon == null)
-                PartisanIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Played");
         }
 
         #region Editor Editor

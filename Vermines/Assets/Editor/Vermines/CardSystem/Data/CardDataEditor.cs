@@ -37,7 +37,7 @@ namespace Vermines.CardSystem.Data {
                 for (int i = 0; i < cardData.Effects.Count; i++) {
                     if (cardData.Effects[i] == null)
                         continue;
-                    description += cardData.Effects[i].Description + (i + 1 == cardData.Effects.Count ? "" : "\n");
+                    description += cardData.Effects[i].LocalizedDescription + (i + 1 == cardData.Effects.Count ? "" : "\n");
                 }
             }
 
@@ -48,11 +48,8 @@ namespace Vermines.CardSystem.Data {
             if (cardData.Effects.Count > 0) {
                 EditorGUILayout.LabelField("Effect Preview :", EditorStyles.boldLabel);
 
-                EditorGUILayout.BeginHorizontal();
+                Vermines.Editor.Gameplay.Cards.Effect.EffectGlyphPreview.Draw(cardData.GetGlyphs(), 130f);
 
-                DrawEffect(cardData.Draw());
-
-                GUILayout.EndVertical();
                 GUILayout.Space(5);
             }
 
@@ -128,7 +125,11 @@ namespace Vermines.CardSystem.Data {
             if (_ShowStats) {
                 GUILayout.BeginVertical(EditorStyles.helpBox);
 
-                cardData.Eloquence = EditorGUILayout.IntField(new GUIContent("Eloquence (cost)", "The cost of the card (with Eloquence as the currency)."), cardData.Eloquence);
+                // -- A card without exemplar in the shop (and not in the starting deck) can't be bought: it costs nothing.
+                if (cardData.Exemplars > 0 || cardData.IsStartingCard)
+                    cardData.Eloquence = EditorGUILayout.IntField(new GUIContent("Eloquence (cost)", "The cost of the card (with Eloquence as the currency)."), cardData.Eloquence);
+                else
+                    cardData.Eloquence = 0;
 
                 if (cardData.Type == CardType.Partisan) {
                     // [Tooltip("The souls of the card (souls represent the points system of the game).")]
@@ -171,79 +172,22 @@ namespace Vermines.CardSystem.Data {
                 EditorUtility.SetDirty(cardData);
         }
 
-        private void DrawEffect(List<(string, Sprite)> effects)
-        {
-            if (effects == null)
-                return;
-            GUIStyle textStyle = new(EditorStyles.boldLabel) {
-                fontSize = 24,
-            };
-
-            foreach (var element in effects) {
-                if (element.Item1 == "Separator") { // -- Effect separator
-                    GUILayout.EndHorizontal();
-                    Texture2D separator = AssetPreview.GetAssetPreview(Resources.Load<Sprite>("Sprites/UI/Effects/Separator"));
-
-                    Rect iconRect = GUILayoutUtility.GetRect(125, 16, GUILayout.Width(125), GUILayout.Height(16));
-
-                    if (separator != null)
-                        GUI.DrawTexture(iconRect, separator);
-                    EditorGUILayout.BeginHorizontal();
-                } else if (element.Item1 != null) { // -- Text
-                    GUILayout.Label(element.Item1, textStyle, GUILayout.ExpandWidth(false));
-                } else { // -- Icon
-                    Texture2D iconTexture = AssetPreview.GetAssetPreview(element.Item2);
-                    Rect iconRect = GUILayoutUtility.GetRect(32, 32, GUILayout.Width(32), GUILayout.Height(32));
-
-                    if (iconTexture != null)
-                        GUI.DrawTexture(iconRect, iconTexture, ScaleMode.ScaleToFit);
-                }
-            }
-        }
-
+        /// <summary>
+        /// The card rendered with the Card prefab like in game (see EffectGlyphPreview.DrawCard), with <paramref name="sprite"/>
+        /// as its visual and, for a family card, the background and icon of <paramref name="family"/>.
+        /// </summary>
         private void DrawSpritePreview(Sprite sprite, CardType type, CardFamily family)
         {
-            if (sprite == null) {
-                EditorGUILayout.HelpBox("No preview available\nDrag and drop a sprite on the bottom-right box", MessageType.Info);
-            } else {
-                Texture2D background = AssetPreview.GetAssetPreview(GetDefaultSprite(type, family, "Background.png"));
-                Texture2D icon = AssetPreview.GetAssetPreview(GetDefaultSprite(type, family, "Icon.png"));
-                Texture2D texture    = AssetPreview.GetAssetPreview(sprite);
+            CardData cardData = (CardData)target;
 
-                GUILayout.BeginVertical(EditorStyles.helpBox);
-                GUILayout.Label("Card Visual Preview", EditorStyles.boldLabel);
+            GUILayout.BeginVertical(EditorStyles.helpBox);
+            GUILayout.Label("Card Visual Preview", EditorStyles.boldLabel);
 
-                float previewWidth  = 102.40f;
-                float previewHeight = 177.15f;
+            if (sprite == null)
+                EditorGUILayout.HelpBox("No visual yet\nDrag and drop a sprite on the box below", MessageType.Info);
+            Vermines.Editor.Gameplay.Cards.Effect.EffectGlyphPreview.DrawCard(cardData, sprite, cardData.IsFamilyCard ? family : null);
 
-                GUILayout.BeginHorizontal();
-                GUILayout.FlexibleSpace();
-
-                Rect previewRect = GUILayoutUtility.GetRect(previewWidth, previewHeight);
-
-                if (background != null)
-                    GUI.DrawTexture(previewRect, background, ScaleMode.ScaleToFit);
-                if (texture != null) {
-                    float textureWidth  = previewWidth  * 0.6f; // 60% scale 
-                    float textureHeight = previewHeight * 0.6f; // 60% scale
-
-                    Rect textureRect = new(previewRect.x + (previewRect.width - textureWidth) / 2, previewRect.y + (previewRect.height - textureHeight) / 2, textureWidth, textureHeight);
-
-                    GUI.DrawTexture(textureRect, texture, ScaleMode.ScaleToFit, true, 0, Color.white, 0, 0);
-                }
-                if (icon != null) {
-                    float iconWidth = previewWidth * 0.2f; // 20% scale
-                    float iconHeight = previewHeight * 0.2f; // 20% scale
-
-                    Rect iconRect = new(previewRect.x + 5, previewRect.y + 35, iconWidth, iconHeight);
-
-                    GUI.DrawTexture(iconRect, icon, ScaleMode.ScaleToFit, true, 0, Color.white, 0, 0);
-                }
-
-                GUILayout.FlexibleSpace();
-                GUILayout.EndHorizontal();
-                GUILayout.EndVertical();
-            }
+            GUILayout.EndVertical();
         }
 
         private void DrawAllSpritePreview(string spriteName)
@@ -278,29 +222,6 @@ namespace Vermines.CardSystem.Data {
 
                 GUILayout.EndVertical();
             }
-        }
-
-        private Sprite GetDefaultSprite(CardType type, CardFamily family, string spriteWanted)
-        {
-            string folderPath = $"Assets/Resources/Sprites/Card/";
-            Sprite background;
-
-            if (type == CardType.Equipment || type == CardType.Tools) {
-                folderPath += $"{type}";
-            } else if (type == CardType.Partisan) {
-                if (family == CardFamily.None)
-                    return null;
-                folderPath += $"{family}";
-            } else {
-                return null;
-            }
-            string[] sprites = Directory.GetFiles(folderPath, spriteWanted, SearchOption.AllDirectories);
-
-            if (sprites == null)
-                return null;
-            background = AssetDatabase.LoadAssetAtPath<Sprite>(sprites[0]);
-
-            return background;
         }
     }
 }

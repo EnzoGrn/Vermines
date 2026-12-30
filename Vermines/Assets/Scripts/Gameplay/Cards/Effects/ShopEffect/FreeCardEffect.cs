@@ -70,15 +70,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite CourtyardIcon = null;
-        public Sprite MarketIcon = null;
-        public Sprite EloquenceIcon = null;
-        public Sprite CardIcon = null;
-
-        #endregion
-
         public override void Play(PlayerRef player)
         {
             Context.GameplayMode.Shop.Sections[_ShopTarget].SetFree(true);
@@ -146,22 +137,23 @@ namespace Vermines.Gameplay.Cards.Effect {
             GameEvents.OnTurnTimerExpired.RemoveListener(CancelPrompt);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new() {
-                { ($"{_Amount}", null) },
-                { (null    , CardIcon) }
-            };
-
-            if (_ShopTarget == ShopType.Market)
-                elements.Add((null, MarketIcon));
-            else if (_ShopTarget == ShopType.Courtyard)
-                elements.Add((null, CourtyardIcon));
-            elements.Add(($" = 0", null));
-            elements.Add((null, EloquenceIcon));
-
-            return elements;
+            builder.Number(_Amount).Icon(EffectIcon.Card);
+            builder.Icon(_ShopTarget == ShopType.Courtyard ? EffectIcon.Courtyard : EffectIcon.Market);
+            builder.Consequence().Banner(EffectIcon.EloquenceBanner, "0");
         }
+
+        public override string BuildText()
+        {
+            string key = _ShopTarget == ShopType.Courtyard ? "effect.free_card.courtyard" : "effect.free_card.market";
+
+            return EffectLocalization.Format(key, ("count", _Amount.ToString()));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -171,15 +163,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (EloquenceIcon == null)
-                EloquenceIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Eloquence_Banner");
-            if (CourtyardIcon == null)
-                CourtyardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Courtyard");
-            if (MarketIcon == null)
-                MarketIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Market");
-            if (CardIcon == null)
-                CardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Card");
         }
 
         #region Editor Editor

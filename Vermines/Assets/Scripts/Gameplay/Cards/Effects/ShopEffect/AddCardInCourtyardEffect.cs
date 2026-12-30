@@ -60,14 +60,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite AddCardIcon   = null;
-        public Sprite CourtyardIcon = null;
-        public Sprite ThenIcon      = null;
-
-        #endregion
-
         #region Effect
 
         /// <summary>
@@ -180,20 +172,19 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new() {
-                { (null, AddCardIcon  ) },
-                { (null, CourtyardIcon) }
-            };
-
-            if (SubEffect != null) {
-                elements.Add((null, ThenIcon));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            builder.Icon(EffectIcon.AddCard).Icon(EffectIcon.Courtyard).Effect(SubEffect, true);
         }
+
+        public override string BuildText()
+        {
+            return WithSubText(EffectLocalization.Get("effect.add_courtyard"));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -213,13 +204,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (AddCardIcon == null)
-                AddCardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/AddCard");
-            if (CourtyardIcon == null)
-                CourtyardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Courtyard");
-            if (ThenIcon == null)
-                ThenIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
         }
 
         #region Editor Editor

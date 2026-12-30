@@ -145,19 +145,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite AlreadySacrifiedPartisan = null;
-        public Sprite PartisanIcon = null;
-        public Sprite EquipmentIcon = null;
-        public Sprite EloquenceIcon = null;
-        public Sprite SoulIcon = null;
-        public Sprite ThenIcon = null;
-        public Sprite CourtyardIcon = null;
-        public Sprite PartisanCardIcon = null;
-
-        #endregion
-
         /// <summary>
         /// Number of courtyard slots (both rows) holding at least one card of the effect's type (any card for CardType.None).
         /// </summary>
@@ -219,43 +206,49 @@ namespace Vermines.Gameplay.Cards.Effect {
                 CommandInvoker.ExecuteCommand(new EarnCommand(player, Amount * count, OtherData));
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new();
+            if (EarnBoth)
+                builder.Number($"+{Amount}").Icon(EffectIcon.Eloquence).Icon(EffectIcon.Souls);
+            else
+                builder.Resource(Amount, DataToEarn);
+            builder.Per();
 
-            if (EarnBoth) {
-                elements.Add(($"+{Amount}", null));
-                elements.Add((null, EloquenceIcon));
-                elements.Add((null, SoulIcon));
-            } else if (DataToEarn == DataType.Eloquence) {
-                elements.Add(($"+{Amount}E", null));
-                elements.Add((null, EloquenceIcon));
-            } else if (DataToEarn == DataType.Soul) {
-                elements.Add(($"+{Amount}A", null));
-                elements.Add((null, SoulIcon));
-            }
+            if (Area == ZoneType.Courtyard)
+                builder.Icon(EffectIcon.Partisan).Icon(EffectIcon.Courtyard);
+            else if (CardType == CardType.Partisan)
+                builder.Icon(Area == ZoneType.Graveyard ? EffectIcon.AlreadySacrificed : EffectIcon.Partisan);
+            else if (CardType == CardType.Equipment)
+                builder.Icon(EffectIcon.Equipment);
+            else
+                builder.Icon(EffectIcon.Item);
+            builder.Effect(SubEffect, true);
+        }
 
-            elements.Add(("/", null));
+        public override string BuildText()
+        {
+            string value = EarnBoth
+                ? EffectLocalization.Format("effect.link.and", ("a", EffectLocalization.Resource(Amount, DataType.Eloquence)), ("b", EffectLocalization.Resource(Amount, DataType.Soul)))
+                : EffectLocalization.Resource(Amount, DataToEarn);
+            string what;
 
             if (Area == ZoneType.Courtyard) {
-                elements.Add((null, PartisanCardIcon));
-                elements.Add((null, CourtyardIcon));
-            } else if (CardType == CardType.Partisan) {
-                if (Area == ZoneType.Graveyard)
-                    elements.Add((null, AlreadySacrifiedPartisan));
-                else
-                    elements.Add((null, PartisanIcon));
-            } else if (CardType == CardType.Equipment) {
-                elements.Add((null, EquipmentIcon));
-            }
+                what = EffectLocalization.Get("effect.what.courtyard");
+            } else {
+                string type = CardType switch {
+                    CardType.Partisan  => "partisan",
+                    CardType.Equipment => "equipment",
+                    _                  => "tools"
+                };
 
-            if (SubEffect != null) {
-                elements.Add((null, ThenIcon));
-                elements.AddRange(SubEffect.Draw());
+                what = EffectLocalization.Get($"effect.what.{type}.{(Area == ZoneType.Graveyard ? "graveyard" : "play")}");
             }
-
-            return elements;
+            return WithSubText(EffectLocalization.Format("effect.for_each", ("value", value), ("what", what)));
         }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -294,23 +287,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (AlreadySacrifiedPartisan == null)
-                AlreadySacrifiedPartisan = Resources.Load<Sprite>("Sprites/UI/Effects/Already_sacrified_card");
-            if (PartisanIcon == null)
-                PartisanIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Played");
-            if (EquipmentIcon == null)
-                EquipmentIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Equipment_Card");
-            if (EloquenceIcon == null)
-                EloquenceIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Eloquence");
-            if (SoulIcon == null)
-                SoulIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Souls");
-            if (ThenIcon == null)
-                ThenIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
-            if (CourtyardIcon == null)
-                CourtyardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Courtyard");
-            if (PartisanCardIcon == null)
-                PartisanCardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card");
         }
 
         #region Editor Editor

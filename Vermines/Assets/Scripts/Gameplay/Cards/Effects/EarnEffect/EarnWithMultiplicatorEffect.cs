@@ -16,7 +16,16 @@ namespace Vermines.Gameplay.Cards.Effect {
     public struct EarnWithMultiplicatorCondition {
 
         public Func<PlayerController, int> Condition;
-        public Func<List<(string, Sprite)>> Icons;
+        /// <summary>
+        /// Adds the icons of the condition to an effect line.
+        /// </summary>
+        public Action<EffectGlyphBuilder> Glyphs;
+
+        /// <summary>
+        /// Key of the text of the condition in the "CardEffects" table.
+        /// </summary>
+        public string TextKey;
+
         public string Description;
     }
 
@@ -127,14 +136,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite EloquenceIcon = null;
-        public Sprite SoulIcon = null;
-        public Sprite ThenIcon = null;
-
-        #endregion
-
         public override void Play(PlayerRef playerRef)
         {
             PlayerController player = Context.NetworkGame.GetPlayer(playerRef);
@@ -148,27 +149,23 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.Play(playerRef);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new();
-
-            if (DataToEarn == DataType.Eloquence) {
-                elements.Add(($"+{Amount}", null));
-                elements.Add((null, EloquenceIcon));
-            } else if (DataToEarn == DataType.Soul) {
-                elements.Add(($"+{Amount}", null));
-                elements.Add((null, SoulIcon));
-            }
-
-            elements.AddRange(Condition.Icons.Invoke());
-
-            if (SubEffect != null) {
-                elements.Add((null, ThenIcon));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            builder.Resource(Amount, DataToEarn);
+            Condition.Glyphs?.Invoke(builder);
+            builder.Effect(SubEffect, true);
         }
+
+        public override string BuildText()
+        {
+            string what = Condition.TextKey != null ? EffectLocalization.Get(Condition.TextKey) : string.Empty;
+
+            return WithSubText(EffectLocalization.Format("effect.for_each", ("value", EffectLocalization.Resource(Amount, DataToEarn)), ("what", what)));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -188,17 +185,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (EloquenceIcon == null)
-                EloquenceIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Eloquence");
-            if (SoulIcon == null)
-                SoulIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Souls");
-            if (ThenIcon == null)
-                ThenIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
-            if (PartisanSacrificedIcon == null)
-                PartisanSacrificedIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_Other_Partisan_Card");
-            if (BeeIcon == null)
-                BeeIcon = Resources.Load<Sprite>("Sprites/Card/Bee/Icon");
         }
 
         #region Editor Editor
@@ -228,12 +214,10 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #region Scale on bee sacrificed
 
-        static Sprite PartisanSacrificedIcon;
-        static Sprite BeeIcon;
-
         static public EarnWithMultiplicatorCondition ScaleOnBeeSacrificed = new() {
             Condition = (player) => ScaleOnBeeSacrificedCondition(player),
-            Icons = () => DrawScaleOnBeeSacrificedCondition(),
+            Glyphs = builder => builder.Per().Icon(EffectIcon.SacrificeOther).Icon(EffectIcon.BeeFamily),
+            TextKey = "effect.what.bee_sacrificed",
             Description = "for each additional bee sacrificed",
         };
 
@@ -248,15 +232,6 @@ namespace Vermines.Gameplay.Cards.Effect {
             }
 
             return count;
-        }
-
-        static public List<(string, Sprite)> DrawScaleOnBeeSacrificedCondition()
-        {
-            return new() {
-                ("/" , null),
-                (null, PartisanSacrificedIcon),
-                (null, BeeIcon)
-            };
         }
 
         #endregion

@@ -20,7 +20,7 @@ public class PlayCardEffectStrategy : IDiscardPopupStrategy
 
     public string GetMessage()
     {
-        var text = effect.Description; // TODO: Add localization support
+        var text = effect.LocalizedDescription;
         if (text.EndsWith("."))
         {
             text = text.Substring(0, text.Length - 1) + "?";

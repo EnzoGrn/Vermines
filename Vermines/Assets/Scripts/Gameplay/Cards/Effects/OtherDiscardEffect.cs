@@ -87,14 +87,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite PlayIcon            = null;
-        public Sprite PartisanDiscardIcon = null;
-        public Sprite ToolsDiscardIcon    = null;
-
-        #endregion
-
         public override void Play(PlayerRef player)
         {
             if (IsGodEffect) {
@@ -114,26 +106,28 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.Stop(player);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new();
+            if (!IsGodEffect)
+                builder.Icon(EffectIcon.PassiveZone).Colon();
+            builder.Icon(TargetType == CardType.Partisan ? EffectIcon.DiscardPartisan : EffectIcon.DiscardTool);
 
-            if (!IsGodEffect) {
-                elements.Add((null, PlayIcon));
-                elements.Add((":" , null));
-            }
-
-            if (TargetType == CardType.Tools)
-                elements.Add((null, ToolsDiscardIcon));
-            else
-                elements.Add((null, PartisanDiscardIcon));
-            if (SubEffect != null) {
-                elements.Add(("=", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            if (SubEffect == null)
+                return;
+            builder.Consequence();
+            SubEffect.BuildGlyphs(builder);
         }
+
+        public override string BuildText()
+        {
+            string key = IsGodEffect ? "effect.trigger.other_discard.god" : "effect.trigger.other_discard";
+
+            return EffectLocalization.Format(key, ("target", EffectLocalization.Target(TargetType)), ("sub", SubText()));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -156,13 +150,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (PlayIcon == null)
-                PlayIcon = Resources.Load<Sprite>("Sprites/UI/Effects/CardPlayedPassive");
-            if (PartisanDiscardIcon == null)
-                PartisanDiscardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/DiscardPartisan");
-            if (ToolsDiscardIcon == null)
-                ToolsDiscardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/DiscardTool");
         }
 
         #region Editor

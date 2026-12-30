@@ -69,7 +69,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         /// <summary>
         /// Icon of a card draw.
         /// </summary>
-        public Sprite DrawIcon = null;
 
         #endregion
 
@@ -107,17 +106,25 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { (null, DrawIcon) },
-                { (":", null) }
-            };
+        #region Visual
 
-            if (SubEffect != null)
-                elements.AddRange(SubEffect.Draw());
-            return elements;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.Draw);
+
+
+            if (SubEffect == null)
+                return;
+            builder.Consequence();
+            SubEffect.BuildGlyphs(builder);
         }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.card_drawn", ("sub", SubText()));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -131,9 +138,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (DrawIcon == null)
-                DrawIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Draw");
         }
 
         #region Editor

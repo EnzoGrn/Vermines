@@ -39,13 +39,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite ToolEffectIcon = null;
-        public Sprite MarketIcon = null;
-
-        #endregion
-
         public override bool CanBePlayed(PlayerRef player, out string reasonKey)
         {
             if (EffectCandidates.ForCopyTool(Context, CardType.Tools, Card).Count == 0)
@@ -132,15 +125,19 @@ namespace Vermines.Gameplay.Cards.Effect {
             player.AddChronicle(entry);
         }
 
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { (null, ToolEffectIcon) },
-                { (null, MarketIcon) }
-            };
+        #region Visual
 
-            return elements;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.ActivateTool).Icon(EffectIcon.Market);
         }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Get("effect.copy_tool");
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -150,11 +147,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (ToolEffectIcon == null)
-                ToolEffectIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Tool_Card_Effect");
-            if (MarketIcon == null)
-                MarketIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Market");
         }
 
         #region Editor Editor

@@ -79,14 +79,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite DrawIcon = null;
-        public Sprite EveryoneIcon = null;
-        public Sprite Then = null;
-
-        #endregion
-
         private void Draw(PlayerController player, int amount)
         { 
             for (int i = 0; i < amount; i++)
@@ -112,22 +104,25 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.Play(playerRef);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new();
-
             if (Everyone)
-                elements.Add((null, EveryoneIcon));
-            elements.Add((null, DrawIcon));
-            elements.Add(($"{Amount}", null));
-
-            if (SubEffect != null) {
-                elements.Add((null, Then));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+                builder.Icon(EffectIcon.OtherPlayer);
+            builder.Icon(EffectIcon.Draw).Number(Amount).Effect(SubEffect, true);
         }
+
+        public override string BuildText()
+        {
+            string key = Everyone ? "effect.draw.others" : "effect.draw";
+
+            key += Amount > 1 ? ".other" : ".one";
+
+            return WithSubText(EffectLocalization.Format(key, ("count", Amount.ToString())));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -150,13 +145,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (DrawIcon == null)
-                DrawIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Draw");
-            if (EveryoneIcon == null)
-                EveryoneIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Everyone");
-            if (Then == null)
-                Then = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
         }
 
         #region Editor Editor

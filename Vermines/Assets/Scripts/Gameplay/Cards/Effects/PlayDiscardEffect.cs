@@ -58,28 +58,24 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
+        #region Visual
 
-        public Sprite PlayThisCardIcon = null;
-        public Sprite DiscardThisCardIcon = null;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.PartisanZone).Colon().Icon(EffectIcon.DiscardThis);
+
+            if (SubEffect == null)
+                return;
+            builder.Consequence();
+            SubEffect.BuildGlyphs(builder);
+        }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.play_or_discard", ("card", EffectLocalization.CardName(Card)), ("sub", SubText()));
+        }
 
         #endregion
-
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { (null, PlayThisCardIcon) },
-                { (":" , null) },
-                { (null, DiscardThisCardIcon) }
-            };
-
-            if (SubEffect != null) {
-                elements.Add((" = ", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
-        }
 
         protected override void UpdateDescription()
         {
@@ -99,11 +95,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (PlayThisCardIcon == null)
-                PlayThisCardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Played");
-            if (DiscardThisCardIcon == null)
-                DiscardThisCardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Discard_This_Card");
         }
 
         #region Editor

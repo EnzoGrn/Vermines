@@ -1,0 +1,288 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: CardEffects Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: CardEffects
+  m_TableCollectionNameGuidString: d2449186d0324606aa0475f021484268
+  m_Entries:
+  - m_Id: 4300000001
+    m_Key: effect.trigger.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000002
+    m_Key: effect.trigger.activate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000003
+    m_Key: effect.trigger.passive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000004
+    m_Key: effect.trigger.discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000005
+    m_Key: effect.trigger.sacrifice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000006
+    m_Key: effect.trigger.recycle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000007
+    m_Key: effect.trigger.play_or_discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000008
+    m_Key: effect.trigger.destroy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000009
+    m_Key: effect.trigger.game_start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000010
+    m_Key: effect.trigger.other_discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000011
+    m_Key: effect.trigger.other_discard.god
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000012
+    m_Key: effect.trigger.other_sacrifice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000013
+    m_Key: effect.trigger.other_sacrifice.god
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000014
+    m_Key: effect.trigger.other_recycle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000015
+    m_Key: effect.trigger.card_added_courtyard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000016
+    m_Key: effect.trigger.card_drawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000017
+    m_Key: effect.trigger.card_played
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000018
+    m_Key: effect.link.then
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000019
+    m_Key: effect.link.and
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000020
+    m_Key: effect.link.or
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000021
+    m_Key: effect.resource.eloquence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000022
+    m_Key: effect.resource.souls.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000023
+    m_Key: effect.resource.souls.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000024
+    m_Key: effect.target.partisan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000025
+    m_Key: effect.target.item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000026
+    m_Key: effect.target.equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000027
+    m_Key: effect.earn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000028
+    m_Key: effect.earn.others
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000029
+    m_Key: effect.draw.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000030
+    m_Key: effect.draw.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000031
+    m_Key: effect.draw.others.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000032
+    m_Key: effect.draw.others.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000033
+    m_Key: effect.discard_card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000034
+    m_Key: effect.add_courtyard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000035
+    m_Key: effect.sacrifice_partisan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000036
+    m_Key: effect.for_each
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000037
+    m_Key: effect.what.partisan.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000038
+    m_Key: effect.what.partisan.graveyard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000039
+    m_Key: effect.what.equipment.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000040
+    m_Key: effect.what.equipment.graveyard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000041
+    m_Key: effect.what.tools.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000042
+    m_Key: effect.what.tools.graveyard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000043
+    m_Key: effect.what.courtyard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000044
+    m_Key: effect.what.bee_sacrificed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000045
+    m_Key: effect.condition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000046
+    m_Key: effect.condition.sacrifice3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000047
+    m_Key: effect.shop_reduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000048
+    m_Key: effect.shop_reduction.market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000049
+    m_Key: effect.shop_reduction.courtyard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000050
+    m_Key: effect.free_card.market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000051
+    m_Key: effect.free_card.courtyard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000052
+    m_Key: effect.spend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000053
+    m_Key: effect.spend.alone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000054
+    m_Key: effect.spend_to_earn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000055
+    m_Key: effect.copy_partisan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000056
+    m_Key: effect.copy_tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000057
+    m_Key: effect.play_sacrificed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000058
+    m_Key: effect.reborn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000059
+    m_Key: effect.silence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000060
+    m_Key: effect.slot_on_table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000061
+    m_Key: effect.give_card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000062
+    m_Key: effect.giver_earns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000063
+    m_Key: effect.giver_earns.player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000064
+    m_Key: effect.remove_to_earn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000065
+    m_Key: effect.this_card
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 2572768175093448800
+  references:
+    version: 2
+    RefIds:
+    - rid: 2572768175093448800
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1748788501010

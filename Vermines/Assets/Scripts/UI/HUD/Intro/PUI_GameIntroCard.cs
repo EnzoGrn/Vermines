@@ -422,11 +422,13 @@ namespace Vermines.UI {
 
             if (god.Effects != null) {
                 foreach (AEffect effect in god.Effects) {
-                    if (effect == null || string.IsNullOrWhiteSpace(effect.Description))
+                    string text = effect != null ? effect.LocalizedDescription : null;
+
+                    if (string.IsNullOrWhiteSpace(text))
                         continue;
                     if (builder.Length > 0)
                         builder.Append('\n');
-                    builder.Append(_EffectPrefix).Append(effect.Description.Trim());
+                    builder.Append(_EffectPrefix).Append(text.Trim());
                 }
             }
 

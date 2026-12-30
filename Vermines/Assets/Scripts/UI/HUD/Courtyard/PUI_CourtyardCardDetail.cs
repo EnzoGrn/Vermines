@@ -382,11 +382,13 @@ namespace Vermines.UI.Courtyard {
             StringBuilder builder = new();
 
             foreach (AEffect effect in data.Effects) {
-                if (effect == null || string.IsNullOrWhiteSpace(effect.Description))
+                string text = effect != null ? effect.LocalizedDescription : null;
+
+                if (string.IsNullOrWhiteSpace(text))
                     continue;
                 if (builder.Length > 0)
                     builder.Append('\n');
-                builder.Append(effect.Description);
+                builder.Append(text);
             }
 
             return builder.ToString();

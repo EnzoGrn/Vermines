@@ -111,7 +111,7 @@ namespace Vermines.UI.Screen
                 var label = newButton.GetComponentInChildren<TextMeshProUGUI>(true);
                 if (label != null)
                 {
-                    label.text = effect.Description;
+                    label.text = effect.LocalizedDescription;
                 }
                 else
                 {

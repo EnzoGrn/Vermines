@@ -58,28 +58,24 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
+        #region Visual
 
-        public Sprite PlayCardIcon = null;
-        public Sprite RecycleIcon = null;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.PassiveZone).Colon().Icon(EffectIcon.Recycle);
+
+            if (SubEffect == null)
+                return;
+            builder.Consequence();
+            SubEffect.BuildGlyphs(builder);
+        }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.other_recycle", ("sub", SubText()));
+        }
 
         #endregion
-
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                (null, PlayCardIcon),
-                (":" , null        ),
-                (null, RecycleIcon )
-            };
-
-            if (SubEffect != null) {
-                elements.Add(("=", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
-        }
 
         protected override void UpdateDescription()
         {
@@ -99,11 +95,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (PlayCardIcon == null)
-                PlayCardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Played");
-            if (RecycleIcon == null)
-                RecycleIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Replace");
         }
 
         #region Editor

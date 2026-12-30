@@ -4,6 +4,7 @@ using Fusion;
 
 namespace Vermines.Gameplay.Cards.Effect {
 
+    using Vermines.CardSystem.Enumerations;
     using Vermines.CardSystem.Data.Effect;
     using Vermines.CardSystem.Elements;
     using Vermines.Player;
@@ -33,14 +34,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         private ICard _CardToReduced = null;
         private int _SoulsOfTheCardReducedBeforeReduction = 0;
-
-        #endregion
-
-        #region UI Elements
-
-        public Sprite PartisanCardIcon = null;
-        public Sprite PartisanEffectIcon = null;
-        public Sprite SoulsBannerIcon = null;
 
         #endregion
 
@@ -74,18 +67,19 @@ namespace Vermines.Gameplay.Cards.Effect {
             player.OnReducedInSilenced(_CardToReduced);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new() {
-                { (null, PartisanCardIcon) },
-                { (" = ", null) },
-                { (null, PartisanEffectIcon) },
-                { (" & ", null) },
-                { ("0"  , null) },
-                { (null , SoulsBannerIcon) }
-            };
-            return elements;
+            builder.Icon(EffectIcon.Partisan).Consequence().Icon(EffectIcon.ActivatePartisan).Then().Banner(EffectIcon.SoulsBanner, "0");
         }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.silence", ("value", EffectLocalization.Resource(0, DataType.Soul)));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -95,13 +89,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (SoulsBannerIcon == null)
-                SoulsBannerIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Soul_banner");
-            if (PartisanEffectIcon == null)
-                PartisanEffectIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Effect");
-            if (PartisanCardIcon == null)
-                PartisanCardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card");
         }
 
         #region Editor Editor

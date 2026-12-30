@@ -64,13 +64,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite ToolsIcon = null;
-        public Sprite PartisanIcon = null;
-
-        #endregion
-
         public override bool CanBePlayed(PlayerRef player, out string reasonKey)
         {
             PlayerController controller = Context.NetworkGame.GetPlayer(player);
@@ -129,22 +122,24 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.Play(player);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new();
+            builder.Icon(_CardType == CardType.Partisan ? EffectIcon.Partisan : EffectIcon.Tool);
 
-            if (_CardType == CardType.Partisan)
-                elements.Add((null, PartisanIcon));
-            else if (_CardType == CardType.Tools)
-                elements.Add((null, ToolsIcon));
-
-            if (SubEffect != null) {
-                elements.Add((": ", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            if (SubEffect == null)
+                return;
+            builder.Colon();
+            SubEffect.BuildGlyphs(builder);
         }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.remove_to_earn", ("target", EffectLocalization.Target(_CardType)), ("sub", SubText()));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -162,11 +157,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (ToolsIcon == null)
-                ToolsIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_Tool_Card");
-            if (PartisanIcon == null)
-                PartisanIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_Other_Partisan_Card");
         }
 
         #region Editor Editor

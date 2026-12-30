@@ -50,13 +50,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite SacrificedIcon = null;
-        public Sprite Then           = null;
-
-        #endregion
-
         #region Source
 
         /// <summary>
@@ -221,19 +214,19 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.Play(player);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new() {
-                { (null  , SacrificedIcon) }
-            };
-
-            if (SubEffect != null) {
-                elements.Add((null, Then));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            builder.Icon(EffectIcon.SacrificeOther).Effect(SubEffect, true);
         }
+
+        public override string BuildText()
+        {
+            return WithSubText(EffectLocalization.Get("effect.sacrifice_partisan"));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -251,11 +244,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (SacrificedIcon == null)
-                SacrificedIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_Other_Partisan_Card");
-            if (Then == null)
-                Then = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
         }
 
         #region Editor Editor

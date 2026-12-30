@@ -12,10 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b92f0f1327047c41be70537bc43eef9, type: 3}
   m_Name: Insectonomicon
   m_EditorClassIdentifier: 
-  Name: insectonomicon
+  Name: Insectonomicon
   Exemplars: 4
   IsStartingCard: 0
   _DeckExemplars: 0
+  IsReserveCard: 0
+  _ReserveExemplarsPerPlayer: 1
   Type: 2
   IsFamilyCard: 0
   _Family: -1

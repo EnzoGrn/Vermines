@@ -45,24 +45,12 @@ namespace Vermines.Editor.Gameplay.Cards.Effect {
             EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("Effect Preview :", EditorStyles.boldLabel);
 
-            EditorGUILayout.BeginHorizontal();
+            EffectGlyphPreview.Draw(effect.GetGlyphs());
 
-            GUIStyle textStyle = new(EditorStyles.boldLabel) {
-                fontSize = 24
-            };
-
-            foreach (var element in effect.Draw()) {
-                if (element.Item1 != null) { // -- Text
-                    GUILayout.Label(element.Item1, textStyle, GUILayout.ExpandWidth(false));
-                } else { // -- Icon
-                    Texture2D iconTexture = AssetPreview.GetAssetPreview(element.Item2);
-                    Rect      iconRect    = GUILayoutUtility.GetRect(32, 32, GUILayout.Width(32), GUILayout.Height(32));
-
-                    if (iconTexture != null)
-                        GUI.DrawTexture(iconRect, iconTexture, ScaleMode.ScaleToFit);
-                }
-            }
-            EditorGUILayout.EndHorizontal();
+            // -- Localized sentence (English in edit mode, the language of the game in play mode)
+            GUILayout.Space(5);
+            EditorGUILayout.LabelField("Text Preview (CardEffects table) :", EditorStyles.boldLabel);
+            Vermines.Editor.Utils.DescriptionUtils.DrawDescriptionPreview(effect.LocalizedDescription);
             // -- EOF --
 
             // -- Refresh the UI, if it has changed

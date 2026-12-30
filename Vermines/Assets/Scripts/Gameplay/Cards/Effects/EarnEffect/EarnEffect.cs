@@ -95,15 +95,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite EloquenceIcon = null;
-        public Sprite SoulIcon      = null;
-        public Sprite EveryoneIcon  = null;
-        public Sprite ThenIcon      = null;
-
-        #endregion
-
         private void Earn(PlayerController player, int amount, DataType earnData)
         {
             ICommand earnCommand = new EarnCommand(player, amount, earnData);
@@ -130,27 +121,23 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.Play(playerRef);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new();
-
             if (Everyone)
-                elements.Add((null, EveryoneIcon));
-            if (DataToEarn == DataType.Eloquence) {
-                elements.Add(($"+{Amount}E", null));
-                elements.Add((null, EloquenceIcon));
-            } else if (DataToEarn == DataType.Soul) {
-                elements.Add(($"+{Amount}A", null));
-                elements.Add((null, SoulIcon));
-            }
-
-            if (SubEffect != null) {
-                elements.Add((null, ThenIcon));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+                builder.Icon(EffectIcon.OtherPlayer);
+            builder.Resource(Amount, DataToEarn).Effect(SubEffect, true);
         }
+
+        public override string BuildText()
+        {
+            string key = Everyone ? "effect.earn.others" : "effect.earn";
+
+            return WithSubText(EffectLocalization.Format(key, ("value", EffectLocalization.Resource(Amount, DataToEarn))));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -172,15 +159,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (EloquenceIcon == null)
-                EloquenceIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Eloquence");
-            if (SoulIcon == null)
-                SoulIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Souls");
-            if (EveryoneIcon == null)
-                EveryoneIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Everyone");
-            if (ThenIcon == null)
-                ThenIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
         }
 
         #region Editor Editor

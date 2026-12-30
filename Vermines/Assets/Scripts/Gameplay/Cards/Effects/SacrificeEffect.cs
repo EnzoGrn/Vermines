@@ -58,25 +58,24 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
+        #region Visual
 
-        public Sprite SacrificeIcon = null;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.SacrificeThis);
+
+            if (SubEffect == null)
+                return;
+            builder.Consequence();
+            SubEffect.BuildGlyphs(builder);
+        }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.sacrifice", ("card", EffectLocalization.CardName(Card)), ("sub", SubText()));
+        }
 
         #endregion
-
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { (null, SacrificeIcon) }
-            };
-
-            if (SubEffect != null) {
-                elements.Add((" : ", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
-        }
 
         protected override void UpdateDescription()
         {
@@ -96,9 +95,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (SacrificeIcon == null)
-                SacrificeIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_This_Card");
         }
 
         #region Editor

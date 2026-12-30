@@ -83,7 +83,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         /// <summary>
         /// Icon drawn on the card.
         /// </summary>
-        public Sprite DestroyIcon = null;
 
         #endregion
 
@@ -118,19 +117,25 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #region Draw
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new() {
-                (null, DestroyIcon)
-            };
+            builder.Icon(EffectIcon.RemoveThisTool);
 
-            if (SubEffect != null) {
-                elements.Add((" : ", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            if (SubEffect == null)
+                return;
+            if (!SubEffect.StartsWithCost)
+                builder.Colon();
+            SubEffect.BuildGlyphs(builder);
         }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.destroy", ("card", EffectLocalization.CardName(Card)), ("sub", SubText()));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -150,9 +155,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (DestroyIcon == null)
-                DestroyIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_This_Card");
         }
 
         #endregion

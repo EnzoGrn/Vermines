@@ -389,26 +389,67 @@ namespace Vermines.CardSystem.Data {
             }
         }
 
+        /// <summary>
+        /// Legacy view of <see cref="GetGlyphs"/>: an icon gives (null, sprite), anything else (text, null).
+        /// </summary>
         public List<(string, Sprite)> Draw()
         {
             if (Effects == null || Effects.Count == 0)
                 return null;
-            if (Effects.Count == 1 && Effects[0] != null)
-                return Effects[0].Draw();
-            else if (Effects.Count == 1)
-                return null;
-            List<(string, Sprite)> elements  = new();
-            Sprite                 separator = Resources.Load<Sprite>("Sprites/UI/Effects/separator");
+            List<(string, Sprite)> elements = new();
+            EffectIconLibrary      library  = EffectIconLibrary.Instance;
 
-            for (int i = 0; i < Effects.Count; i++) {
-                if (Effects[i] == null)
-                    continue;
-                elements.AddRange(Effects[i].Draw());
-
-                if (i < Effects.Count - 1)
-                    elements.Add(("Separator", separator));
+            foreach (EffectGlyph glyph in GetGlyphs()) {
+                if (glyph.Kind == EffectGlyphKind.Icon)
+                    elements.Add((null, library.GetSprite(glyph.Icon)));
+                else if (glyph.Kind == EffectGlyphKind.Banner)
+                    elements.Add((glyph.Text, library.GetSprite(glyph.Icon)));
+                else
+                    elements.Add((glyph.Text, null));
             }
             return elements;
+        }
+
+        /// <summary>
+        /// Icons of every effect of the card on one line, the effects separated by the "||" icon (several effects).
+        /// </summary>
+        public List<EffectGlyph> GetGlyphs()
+        {
+            EffectGlyphBuilder builder = new();
+
+            if (Effects == null)
+                return builder.Glyphs;
+            foreach (AEffect effect in Effects) {
+                if (effect == null)
+                    continue;
+                if (builder.Count > 0)
+                    builder.Or();
+                effect.BuildGlyphs(builder);
+            }
+            return builder.Glyphs;
+        }
+
+        /// <summary>
+        /// Sentences of every effect of the card in the current language, one line per effect.
+        /// </summary>
+        public string GetLocalizedDescription(string linePrefix = "")
+        {
+            if (Effects == null)
+                return string.Empty;
+            System.Text.StringBuilder builder = new();
+
+            foreach (AEffect effect in Effects) {
+                if (effect == null)
+                    continue;
+                string text = effect.LocalizedDescription;
+
+                if (string.IsNullOrWhiteSpace(text))
+                    continue;
+                if (builder.Length > 0)
+                    builder.Append('\n');
+                builder.Append(linePrefix).Append(text);
+            }
+            return builder.ToString();
         }
 
         #endregion

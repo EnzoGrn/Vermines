@@ -41,13 +41,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite PartisanEffectIcon = null;
-        public Sprite CourtyardIcon = null;
-
-        #endregion
-
         public override bool CanBePlayed(PlayerRef player, out string reasonKey)
         {
             PlayerController controller = Context.NetworkGame.GetPlayer(player);
@@ -169,15 +162,19 @@ namespace Vermines.Gameplay.Cards.Effect {
             player.AddChronicle(entry);
         }
 
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { (null, PartisanEffectIcon) },
-                { (null, CourtyardIcon) }
-            };
+        #region Visual
 
-            return elements;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.ActivatePartisan).Icon(EffectIcon.Courtyard);
         }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Get("effect.copy_partisan");
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -187,11 +184,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (PartisanEffectIcon == null)
-                PartisanEffectIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Effect");
-            if (CourtyardIcon == null)
-                CourtyardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Courtyard");
         }
 
         #region Editor Editor

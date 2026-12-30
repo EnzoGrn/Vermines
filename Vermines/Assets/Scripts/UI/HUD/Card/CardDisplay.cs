@@ -22,6 +22,23 @@ namespace Vermines.UI.Card
         [SerializeField] private Image _backgroundImage;
         [SerializeField] private Image _descriptionImage;
 
+        [Header("Effects")]
+
+        /// <summary>
+        /// Line of effect icons, like on the physical cards. When set, the effect text is hidden.
+        /// </summary>
+        [SerializeField] private CardEffectView _EffectView;
+
+        /// <summary>
+        /// Object holding the effect text (its scroll view), hidden when the icons are shown.
+        /// </summary>
+        [SerializeField] private GameObject _EffectTextRoot;
+
+        /// <summary>
+        /// Shows the localized sentences of the effects instead of the icons.
+        /// </summary>
+        [SerializeField] private bool _ShowEffectText = false;
+
         [Header("Selection Visual")]
         [SerializeField] private float liftHeight = 30f;
 
@@ -46,7 +63,16 @@ namespace Vermines.UI.Card
 
             Card = card;
             _clickHandler = clickHandler;
-            CardData data = card.Data;
+            DisplayData(card.Data);
+        }
+
+        /// <summary>
+        /// Shows <paramref name="data"/> without a card instance (used by the editor previews).
+        /// </summary>
+        public void DisplayData(CardData data)
+        {
+            if (data == null)
+                return;
 
             // --- Basic values
             _cardNameText.text = data.Name;
@@ -64,10 +90,7 @@ namespace Vermines.UI.Card
                 _levelText.gameObject.SetActive(false);
             }
 
-            foreach (AEffect effect in data.Effects)
-            {
-                _effectDescription.text += "- " + effect.Description + "\n";
-            }
+            DisplayEffects(data);
 
             // --- Load visuals
             string cardType = data.Type switch
@@ -79,6 +102,44 @@ namespace Vermines.UI.Card
             };
 
             LoadVisuals(data, cardType);
+        }
+
+        /// <summary>
+        /// Effect icons, or the localized sentences when there is no icon view or <see cref="_ShowEffectText"/> is set.
+        /// </summary>
+        private void DisplayEffects(CardData data)
+        {
+            bool useIcons = _EffectView != null && !_ShowEffectText;
+
+            if (_EffectView != null) {
+                _EffectView.gameObject.SetActive(useIcons);
+
+                if (useIcons)
+                    _EffectView.Display(data);
+                else
+                    _EffectView.Clear();
+            }
+
+            if (_EffectTextRoot != null)
+                _EffectTextRoot.SetActive(!useIcons);
+            if (_effectDescription != null)
+                _effectDescription.text = useIcons ? string.Empty : data.GetLocalizedDescription("- ");
+        }
+
+        private void OnEnable()
+        {
+            EffectLocalization.LanguageChanged += OnLanguageChanged;
+        }
+
+        private void OnDisable()
+        {
+            EffectLocalization.LanguageChanged -= OnLanguageChanged;
+        }
+
+        private void OnLanguageChanged()
+        {
+            if (Card?.Data != null)
+                DisplayEffects(Card.Data);
         }
 
         private void LoadVisuals(CardData data, string cardType)
@@ -126,6 +187,9 @@ namespace Vermines.UI.Card
             _levelText.gameObject.SetActive(false);
             _effectDescription.text = string.Empty;
             _descriptionImage.sprite = null;
+
+            if (_EffectView != null)
+                _EffectView.Clear();
 
             // NOTE: deliberately NOT nulling Card here. At least one known
             // caller (GameplayUITable.OnCardSacrificed) reads

@@ -58,25 +58,25 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
+        #region Visual
 
-        public Sprite DiscardThisCardIcon = null;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.DiscardThis);
+
+            if (SubEffect == null)
+                return;
+            if (!SubEffect.StartsWithCost)
+                builder.Colon();
+            SubEffect.BuildGlyphs(builder);
+        }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.discard", ("card", EffectLocalization.CardName(Card)), ("sub", SubText()));
+        }
 
         #endregion
-
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { (null, DiscardThisCardIcon) }
-            };
-
-            if (SubEffect != null) {
-                elements.Add((" : ", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
-        }
 
         protected override void UpdateDescription()
         {
@@ -96,9 +96,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (DiscardThisCardIcon == null)
-                DiscardThisCardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Discard_This_Card");
         }
 
         #region Editor

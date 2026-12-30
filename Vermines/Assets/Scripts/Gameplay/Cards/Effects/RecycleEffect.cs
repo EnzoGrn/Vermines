@@ -58,25 +58,25 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
+        #region Visual
 
-        public Sprite RecycleIcon = null;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.RecycleThis);
+
+            if (SubEffect == null)
+                return;
+            if (!SubEffect.StartsWithCost)
+                builder.Colon();
+            SubEffect.BuildGlyphs(builder);
+        }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.recycle", ("card", EffectLocalization.CardName(Card)), ("sub", SubText()));
+        }
 
         #endregion
-
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { (null, RecycleIcon) }
-            };
-
-            if (SubEffect != null) {
-                elements.Add((" : ", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
-        }
 
         protected override void UpdateDescription()
         {
@@ -96,9 +96,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (RecycleIcon == null)
-                RecycleIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Replace_Card");
         }
 
         #region Editor

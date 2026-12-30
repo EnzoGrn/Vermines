@@ -100,8 +100,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #region UI Elements
 
-        public Sprite EveryoneIcon = null;
-        public Sprite ObjectIcon = null;
         public Sprite ChoicePortrait = null;
 
         #endregion
@@ -267,20 +265,19 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #region Draw
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new() {
-                (null, EveryoneIcon),
-                (null, ObjectIcon)
-            };
-
-            if (SubEffect != null) {
-                elements.Add((linkerTemplate, null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            builder.Icon(EffectIcon.OtherPlayer).Icon(EffectIcon.Item).Effect(SubEffect, true);
         }
+
+        public override string BuildText()
+        {
+            return WithSubText(EffectLocalization.Format("effect.give_card", ("name", $"<b>{_CardName}</b>"), ("max", _MaxPerOpponent.ToString())));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -298,11 +295,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (ObjectIcon == null)
-                ObjectIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Tool_Card");
-            if (EveryoneIcon == null)
-                EveryoneIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Everyone");
         }
 
         #endregion

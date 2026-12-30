@@ -75,12 +75,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite OtherSacrificeThisCardIcon = null;
-
-        #endregion
-
         public override void Play(PlayerRef player)
         {
             if (IsGodEffect) {
@@ -100,22 +94,30 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.Stop(player);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new() {
-                { (null, OtherSacrificeThisCardIcon) }
-            };
+            builder.Icon(EffectIcon.SacrificeOther);
 
-            if (SubEffect != null) {
-                if (IsGodEffect)
-                    elements.Add((" = ", null));
-                else
-                    elements.Add((" : ", null));
-                elements.AddRange(SubEffect.Draw());
-            }
 
-            return elements;
+            if (SubEffect == null)
+                return;
+            if (IsGodEffect)
+                builder.Consequence();
+            else
+                builder.Colon();
+            SubEffect.BuildGlyphs(builder);
         }
+
+        public override string BuildText()
+        {
+            string key = IsGodEffect ? "effect.trigger.other_sacrifice.god" : "effect.trigger.other_sacrifice";
+
+            return EffectLocalization.Format(key, ("sub", SubText()));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -138,9 +140,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (OtherSacrificeThisCardIcon == null)
-                OtherSacrificeThisCardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_Other_Partisan_Card");
         }
 
         #region Editor

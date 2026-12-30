@@ -16,7 +16,16 @@ namespace Vermines.Gameplay.Cards.Effect {
     public struct EarnCondition {
 
         public Func<PlayerController, ICard, bool> Condition;
-        public Func<List<(string, Sprite)>> Icons;
+        /// <summary>
+        /// Adds the icons of the condition to an effect line.
+        /// </summary>
+        public Action<EffectGlyphBuilder> Glyphs;
+
+        /// <summary>
+        /// Key of the text of the condition in the "CardEffects" table.
+        /// </summary>
+        public string TextKey;
+
         public string Description;
     }
 
@@ -125,14 +134,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite EloquenceIcon = null;
-        public Sprite SoulIcon = null;
-        public Sprite ThenIcon = null;
-
-        #endregion
-
         private void Run(PlayerRef playerRef, bool play = true)
         {
             PlayerController player = Context.NetworkGame.GetPlayer(playerRef);
@@ -159,26 +160,24 @@ namespace Vermines.Gameplay.Cards.Effect {
             Run(player, false);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new();
-
-            elements.AddRange(Condition.Icons.Invoke());
-            elements.Add((" = ", null));
-            elements.Add(($"+{Amount}", null));
-
-            if (DataToEarn == DataType.Eloquence)
-                elements.Add((null, EloquenceIcon));
-            else if (DataToEarn == DataType.Soul)
-                elements.Add((null, SoulIcon));
-
-            if (SubEffect != null) {
-                elements.Add((null, ThenIcon));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            Condition.Glyphs?.Invoke(builder);
+            builder.Consequence().Resource(Amount, DataToEarn).Effect(SubEffect, true);
         }
+
+        public override string BuildText()
+        {
+            string condition = Condition.TextKey != null
+                ? EffectLocalization.Format(Condition.TextKey, ("card", EffectLocalization.CardName(Card)))
+                : string.Empty;
+
+            return WithSubText(EffectLocalization.Format("effect.condition", ("value", EffectLocalization.Resource(Amount, DataToEarn)), ("condition", condition)));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -200,15 +199,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (EloquenceIcon == null)
-                EloquenceIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Eloquence");
-            if (SoulIcon == null)
-                SoulIcon = Resources.Load<Sprite>("Sprites/UI/Icons/Souls");
-            if (ThenIcon == null)
-                ThenIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
-            if (SacrificeThisIcon == null)
-                SacrificeThisIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Sacrificed_This_Card");
         }
 
         #region Editor Editor
@@ -238,11 +228,10 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #region Sacrifice 3 This card
 
-        static Sprite SacrificeThisIcon;
-
         static public EarnCondition Sacrifice3ThisCard = new() {
             Condition = (player, card) => CheckSacrifice3ThisCard(player, card),
-            Icons = () => DrawCheckSacrifice3ThisCard(),
+            Glyphs = builder => builder.Number(3).Icon(EffectIcon.SacrificeThis),
+            TextKey = "effect.condition.sacrifice3",
             Description = "you have sacrificed 3 <b>{0}</b>"
         };
 
@@ -257,14 +246,6 @@ namespace Vermines.Gameplay.Cards.Effect {
             }
 
             return count >= 3;
-        }
-
-        static public List<(string, Sprite)> DrawCheckSacrifice3ThisCard()
-        {
-            return new() {
-                ("3"  , null),
-                (null , SacrificeThisIcon)
-            };
         }
 
         #endregion

@@ -58,30 +58,24 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
+        #region Visual
 
-        public Sprite PlayIcon = null;
-        public Sprite CardAddedIcon = null;
-        public Sprite CourtyardIcon = null;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.PassiveZone).Colon().Icon(EffectIcon.AddCard).Icon(EffectIcon.Courtyard);
+
+            if (SubEffect == null)
+                return;
+            builder.Consequence();
+            SubEffect.BuildGlyphs(builder);
+        }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.trigger.card_added_courtyard", ("sub", SubText()));
+        }
 
         #endregion
-
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                (null, PlayIcon),
-                (":" , null    ),
-                (null, CardAddedIcon),
-                (null, CourtyardIcon)
-            };
-
-            if (SubEffect != null) {
-                elements.Add(("=", null));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
-        }
 
         protected override void UpdateDescription()
         {
@@ -101,13 +95,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (PlayIcon == null)
-                PlayIcon = Resources.Load<Sprite>("Sprites/UI/Effects/CardPlayedPassive");
-            if (CardAddedIcon == null)
-                CardAddedIcon = Resources.Load<Sprite>("Sprites/UI/Effects/AddCard");
-            if (CourtyardIcon == null)
-                CourtyardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Courtyard");
         }
 
         #region Editor

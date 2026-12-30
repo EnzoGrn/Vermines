@@ -306,7 +306,7 @@ namespace Vermines.Tutorial.Integration {
                     int index = -1;
 
                     for (int i = 0; i < card.Data.Effects.Count && index < 0; i++) {
-                        if (!used.Contains(i) && card.Data.Effects[i] != null && label != null && card.Data.Effects[i].Description == label.text)
+                        if (!used.Contains(i) && card.Data.Effects[i] != null && label != null && card.Data.Effects[i].LocalizedDescription == label.text)
                             index = i;
                     }
 

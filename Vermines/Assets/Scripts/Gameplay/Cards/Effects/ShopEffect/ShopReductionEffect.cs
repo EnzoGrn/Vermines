@@ -4,6 +4,7 @@ using Fusion;
 
 namespace Vermines.Gameplay.Cards.Effect {
 
+    using Vermines.CardSystem.Enumerations;
     using Vermines.CardSystem.Data.Effect;
     using Vermines.ShopSystem.Data;
     using Vermines.ShopSystem.Enumerations;
@@ -63,14 +64,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite CourtyardIcon = null;
-        public Sprite MarketIcon    = null;
-        public Sprite EloquenceIcon = null;
-
-        #endregion
-
         public override void Play(PlayerRef player)
         {
             foreach (var shopTarget in _ShopTarget)
@@ -88,22 +81,25 @@ namespace Vermines.Gameplay.Cards.Effect {
             base.Stop(player);
         }
 
-        public override List<(string, Sprite)> Draw()
+        #region Visual
+
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new();
-
-            foreach (var shop in _ShopTarget) {
-                if (shop == ShopType.Market)
-                    elements.Add((null, MarketIcon));
-                else if (shop == ShopType.Courtyard)
-                    elements.Add((null, CourtyardIcon));
-            }
-
-            elements.Add(($" = -{Amount}", null));
-            elements.Add((null, EloquenceIcon));
-
-            return elements;
+            foreach (ShopType shop in _ShopTarget)
+                builder.Icon(shop == ShopType.Courtyard ? EffectIcon.Courtyard : EffectIcon.Market);
+            builder.Consequence().Banner(EffectIcon.EloquenceBanner, $"-{Amount}");
         }
+
+        public override string BuildText()
+        {
+            string key = "effect.shop_reduction";
+
+            if (_ShopTarget.Count == 1)
+                key += _ShopTarget[0] == ShopType.Courtyard ? ".courtyard" : ".market";
+            return EffectLocalization.Format(key, ("value", EffectLocalization.Resource(Amount, DataType.Eloquence)));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -118,13 +114,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (EloquenceIcon == null)
-                EloquenceIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Eloquence_Banner");
-            if (CourtyardIcon == null)
-                CourtyardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Courtyard");
-            if (MarketIcon == null)
-                MarketIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Market");
         }
 
         #region Editor Editor

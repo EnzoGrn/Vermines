@@ -57,6 +57,16 @@ namespace Vermines.CardSystem.Data.Effect {
         /// </summary>
         List<(string, Sprite)> Draw();
 
+        /// <summary>
+        /// Icons of the effect line, in reading order (see the "Lexique des symboles" of the game aid).
+        /// </summary>
+        List<EffectGlyph> GetGlyphs();
+
+        /// <summary>
+        /// Sentence of the effect in the current language.
+        /// </summary>
+        string LocalizedDescription { get; }
+
         #endregion
     }
 
@@ -126,9 +136,92 @@ namespace Vermines.CardSystem.Data.Effect {
                 SubEffect.OnAction(ActionMessage, player, card);
         }
 
-        public virtual List<(string, Sprite)> Draw()
+        /// <summary>
+        /// Legacy view of <see cref="GetGlyphs"/>: an icon gives (null, sprite), anything else (text, null).
+        /// </summary>
+        public List<(string, Sprite)> Draw()
         {
-            return new List<(string, Sprite)>();
+            List<(string, Sprite)> elements = new();
+            EffectIconLibrary      library  = EffectIconLibrary.Instance;
+
+            foreach (EffectGlyph glyph in GetGlyphs()) {
+                if (glyph.Kind == EffectGlyphKind.Icon)
+                    elements.Add((null, library.GetSprite(glyph.Icon)));
+                else if (glyph.Kind == EffectGlyphKind.Banner)
+                    elements.Add((glyph.Text, library.GetSprite(glyph.Icon)));
+                else
+                    elements.Add((glyph.Text, null));
+            }
+            return elements;
+        }
+
+        /// <summary>
+        /// Icons of the effect line, in reading order.
+        /// </summary>
+        public List<EffectGlyph> GetGlyphs()
+        {
+            EffectGlyphBuilder builder = new();
+
+            BuildGlyphs(builder);
+
+            return builder.Glyphs;
+        }
+
+        /// <summary>
+        /// Adds the icons of this effect (and of its sub-effect chain) to <paramref name="builder"/>.
+        /// </summary>
+        /// <remarks>
+        /// A trigger (played, discarded, passive...) adds its icon then ":" then the icons of its sub-effect.
+        /// An action (earn, draw...) adds its icons then, when it has a sub-effect, the "then" icon and the sub-effect.
+        /// </remarks>
+        public virtual void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            if (SubEffect != null)
+                SubEffect.BuildGlyphs(builder);
+        }
+
+        /// <summary>
+        /// True when the line of this effect starts with a cost written before ":" (for example "-X [Eloquence] : +X [Souls]"),
+        /// so the trigger that contains it doesn't write its own ":".
+        /// </summary>
+        public virtual bool StartsWithCost => false;
+
+        /// <summary>
+        /// Sentence of this effect (and of its sub-effect chain) in the current language, without final period.
+        /// The texts come from the "CardEffects" table, see <see cref="EffectLocalization"/>.
+        /// </summary>
+        public virtual string BuildText()
+        {
+            return SubEffect != null ? SubEffect.BuildText() : string.Empty;
+        }
+
+        /// <summary>
+        /// Sentence of the sub-effect chain, empty when there is none.
+        /// </summary>
+        protected string SubText()
+        {
+            return SubEffect != null ? SubEffect.BuildText() : string.Empty;
+        }
+
+        /// <summary>
+        /// "<paramref name="text"/>, then (sub-effect)", or <paramref name="text"/> alone when there is no sub-effect.
+        /// </summary>
+        protected string WithSubText(string text)
+        {
+            return EffectLocalization.Then(text, SubText());
+        }
+
+        /// <summary>
+        /// Sentence of the effect in the current language, <see cref="Description"/> when the effect has no text.
+        /// </summary>
+        public string LocalizedDescription
+        {
+            get
+            {
+                string text = BuildText();
+
+                return string.IsNullOrWhiteSpace(text) ? Description : EffectLocalization.Sentence(text);
+            }
         }
 
         /// <summary>

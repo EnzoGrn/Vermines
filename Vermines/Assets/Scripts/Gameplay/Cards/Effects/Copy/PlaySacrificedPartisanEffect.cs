@@ -62,13 +62,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite PartisanEffectIcon = null;
-        public Sprite SacrificedPartisanIcon = null;
-
-        #endregion
-
         #region Effect
 
         public override bool CanBePlayed(PlayerRef player, out string reasonKey)
@@ -222,15 +215,19 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                { (null, PartisanEffectIcon) },
-                { (null, SacrificedPartisanIcon) }
-            };
+        #region Visual
 
-            return elements;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Icon(EffectIcon.ActivatePartisan).Icon(EffectIcon.AlreadySacrificed);
         }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Get("effect.play_sacrificed");
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -240,11 +237,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (PartisanEffectIcon == null)
-                PartisanEffectIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Effect");
-            if (SacrificedPartisanIcon == null)
-                SacrificedPartisanIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Already_sacrified_card");
         }
 
         #region Editor

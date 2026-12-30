@@ -1,0 +1,283 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: CardEffects_fr
+  m_EditorClassIdentifier: 
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: d2449186d0324606aa0475f021484268, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 4300000001
+    m_Localized: "Quand il est jou\xE9 : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000002
+    m_Localized: "Activation : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000003
+    m_Localized: "Tant qu'il est dans votre zone partisan : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000004
+    m_Localized: "D\xE9faussez {card} : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000005
+    m_Localized: "Sacrifiez {card} : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000006
+    m_Localized: "Recyclez {card} : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000007
+    m_Localized: "Jouez ou d\xE9faussez {card} : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000008
+    m_Localized: "Quand il est d\xE9fauss\xE9, il est retir\xE9 du jeu : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000009
+    m_Localized: "En d\xE9but de partie : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000010
+    m_Localized: "tant qu'il est dans votre zone partisan, chaque fois que vous d\xE9faussez un autre {target} : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000011
+    m_Localized: "la premi\xE8re fois de chaque tour que vous d\xE9faussez un autre {target} : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000012
+    m_Localized: "Sacrifiez un autre partisan : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000013
+    m_Localized: "Au premier sacrifice de chaque tour : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000014
+    m_Localized: "Recyclez un objet : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000015
+    m_Localized: "tant qu'il est dans votre zone partisan, chaque fois qu'une carte est ajout\xE9e \xE0 la cour : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000016
+    m_Localized: "chaque fois que vous piochez une carte, {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000017
+    m_Localized: "{sub} chaque fois que vous jouez un partisan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000018
+    m_Localized: "{a}, puis {b}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000019
+    m_Localized: "{a} et {b}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000020
+    m_Localized: "{a}\nou : {b}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000021
+    m_Localized: "{amount} \xC9loquence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000022
+    m_Localized: "{amount} \xC2me"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000023
+    m_Localized: "{amount} \xC2mes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000024
+    m_Localized: "partisan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000025
+    m_Localized: "objet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000026
+    m_Localized: "\xE9quipement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000027
+    m_Localized: "gagnez {value}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000028
+    m_Localized: "les autres joueurs gagnent {value}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000029
+    m_Localized: "piochez {count} carte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000030
+    m_Localized: "piochez {count} cartes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000031
+    m_Localized: "les autres joueurs piochent {count} carte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000032
+    m_Localized: "les autres joueurs piochent {count} cartes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000033
+    m_Localized: "d\xE9faussez {count} carte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000034
+    m_Localized: "ajoutez une carte \xE0 la cour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000035
+    m_Localized: "sacrifiez un partisan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000036
+    m_Localized: "gagnez {value} par {what}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000037
+    m_Localized: "partisan dans votre zone partisan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000038
+    m_Localized: "partisan que vous avez sacrifi\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000039
+    m_Localized: "\xE9quipement en jeu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000040
+    m_Localized: "\xE9quipement que vous avez sacrifi\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000041
+    m_Localized: "objet en jeu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000042
+    m_Localized: "objet que vous avez sacrifi\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000043
+    m_Localized: "emplacement de la cour occup\xE9 par un partisan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000044
+    m_Localized: "autre abeille que vous avez sacrifi\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000045
+    m_Localized: "gagnez {value} si {condition}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000046
+    m_Localized: "vous avez sacrifi\xE9 3 {card}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000047
+    m_Localized: "vos achats co\xFBtent {value} de moins"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000048
+    m_Localized: "vos achats au march\xE9 co\xFBtent {value} de moins"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000049
+    m_Localized: "vos achats \xE0 la cour co\xFBtent {value} de moins"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000050
+    m_Localized: "une fois par tour, prenez gratuitement {count} carte du march\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000051
+    m_Localized: "une fois par tour, prenez gratuitement {count} carte de la cour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000052
+    m_Localized: "d\xE9pensez {value} : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000053
+    m_Localized: "d\xE9pensez {value}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000054
+    m_Localized: "d\xE9pensez {spend} : gagnez {earn}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000055
+    m_Localized: "jouez l'effet d'un partisan visible dans la cour ou dans une zone partisan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000056
+    m_Localized: "jouez l'effet d'un objet du march\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000057
+    m_Localized: "jouez l'effet d'un de vos partisans sacrifi\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000058
+    m_Localized: "ramenez en jeu un partisan sacrifi\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000059
+    m_Localized: "annulez la prochaine activation de l'effet d'un autre partisan, ce partisan vaut {value} jusqu'au prochain tour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000060
+    m_Localized: "vous pouvez avoir jusqu'\xE0 {count} partisans dans votre zone partisan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000061
+    m_Localized: "placez 1 {name} dans la d\xE9fausse d'un autre joueur ({max} max par adversaire)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000062
+    m_Localized: "{god} gagne {value}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000063
+    m_Localized: "le joueur qui vous a donn\xE9 cette carte gagne {value}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000064
+    m_Localized: "sacrifiez 1 {target} de votre main ou de votre d\xE9fausse : {sub}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4300000065
+    m_Localized: "cette carte"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

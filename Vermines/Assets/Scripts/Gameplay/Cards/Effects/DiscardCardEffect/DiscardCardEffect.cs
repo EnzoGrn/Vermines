@@ -49,13 +49,6 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
-
-        public Sprite DiscardIcon = null;
-        public Sprite Then = null;
-
-        #endregion
-
         // TODO(game-rule): this guard does not chain to the sub-effect, like
         // SacrificeACardEffect. See the TODO in EffectCandidates.
         public override bool CanBePlayed(PlayerRef player, out string reasonKey)
@@ -105,21 +98,19 @@ namespace Vermines.Gameplay.Cards.Effect {
             GameEvents.OnTurnTimerExpired.RemoveListener(CancelPrompt);
         }
 
+        #region Visual
 
-        public override List<(string, Sprite)> Draw()
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
         {
-            List<(string, Sprite)> elements = new() {
-                { (null       , DiscardIcon) },
-                { ($"1", null) }
-            };
-
-            if (SubEffect != null) {
-                elements.Add((null, Then));
-                elements.AddRange(SubEffect.Draw());
-            }
-
-            return elements;
+            builder.Icon(EffectIcon.DiscardCard).Number(1).Effect(SubEffect, true);
         }
+
+        public override string BuildText()
+        {
+            return WithSubText(EffectLocalization.Format("effect.discard_card", ("count", "1")));
+        }
+
+        #endregion
 
         protected override void UpdateDescription()
         {
@@ -137,11 +128,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (DiscardIcon == null)
-                DiscardIcon = Resources.Load<Sprite>("Sprites/UI/Effects/Discard_A_Card");
-            if (Then == null)
-                Then = Resources.Load<Sprite>("Sprites/UI/Effects/Then");
         }
 
         #region Editor Editor

@@ -46,21 +46,19 @@ namespace Vermines.Gameplay.Cards.Effect {
 
         #endregion
 
-        #region UI Elements
+        #region Visual
 
-        public Sprite PartisanArea = null;
+        public override void BuildGlyphs(EffectGlyphBuilder builder)
+        {
+            builder.Number(Amount).Icon(EffectIcon.PartisanZone);
+        }
+
+        public override string BuildText()
+        {
+            return EffectLocalization.Format("effect.slot_on_table", ("count", Amount.ToString()));
+        }
 
         #endregion
-
-        public override List<(string, Sprite)> Draw()
-        {
-            List<(string, Sprite)> elements = new() {
-                (Amount.ToString(), null),
-                (null, PartisanArea)
-            };
-
-            return elements;
-        }
 
         protected override void UpdateDescription()
         {
@@ -70,9 +68,6 @@ namespace Vermines.Gameplay.Cards.Effect {
         private void OnEnable()
         {
             UpdateDescription();
-
-            if (PartisanArea == null)
-                PartisanArea = Resources.Load<Sprite>("Sprites/UI/Effects/Partisan_Card_Played");
         }
 
         #region Editor Editor
